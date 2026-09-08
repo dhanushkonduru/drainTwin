@@ -1,0 +1,578 @@
+<title>Bellinge Case Study</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+:root {
+  --paper:     #F0F3F2;
+  --surface:   #FAFBFB;
+  --ink:       #0F1719;
+  --ink-2:     #3B4A4D;
+  --ink-3:     #6A7A7D;
+  --rule:      #CBD5D4;
+  --rule-soft: #DFE6E5;
+  --accent:    #0D5561;
+  --accent-soft: rgba(13, 85, 97, 0.10);
+  --cat-a:     #C2571F;
+  --cat-b:     #1A6A9E;
+  --good:      #2C6B47;
+  --bad:       #A3402F;
+  --warn:      #7E5B0F;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper:     #10181B;
+    --surface:   #172126;
+    --ink:       #E4EDEC;
+    --ink-2:     #AFBFBF;
+    --ink-3:     #7E9092;
+    --rule:      #29373C;
+    --rule-soft: #1E2A2F;
+    --accent:    #4FB3C4;
+    --accent-soft: rgba(79, 179, 196, 0.13);
+    --cat-a:     #D07B3E;
+    --cat-b:     #3F97C9;
+    --good:      #6BB98C;
+    --bad:       #E08268;
+    --warn:      #D6A63F;
+  }
+}
+
+:root[data-theme="dark"] {
+  --paper:     #10181B;
+  --surface:   #172126;
+  --ink:       #E4EDEC;
+  --ink-2:     #AFBFBF;
+  --ink-3:     #7E9092;
+  --rule:      #29373C;
+  --rule-soft: #1E2A2F;
+  --accent:    #4FB3C4;
+  --accent-soft: rgba(79, 179, 196, 0.13);
+  --cat-a:     #D07B3E;
+  --cat-b:     #3F97C9;
+  --good:      #6BB98C;
+  --bad:       #E08268;
+  --warn:      #D6A63F;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--paper);
+  color: var(--ink);
+  font-family: "Source Serif 4", Georgia, serif;
+  font-size: 17px;
+  line-height: 1.62;
+  -webkit-font-smoothing: antialiased;
+}
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 26px 110px; }
+
+/* ------------------------------------------------------------ masthead */
+
+header.masthead {
+  border-bottom: 2px solid var(--ink);
+  padding: 54px 0 20px;
+}
+.eyebrow {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); font-weight: 500;
+}
+h1 {
+  font-family: "Archivo", Helvetica, Arial, sans-serif;
+  font-weight: 700; font-size: clamp(34px, 5.4vw, 56px);
+  line-height: 1.04; letter-spacing: -0.025em; margin: 13px 0 0;
+  text-wrap: balance;
+}
+.standfirst {
+  font-size: clamp(17px, 2.1vw, 20px); line-height: 1.5;
+  color: var(--ink-2); max-width: 42em; margin: 16px 0 0;
+}
+.meta {
+  display: flex; flex-wrap: wrap; gap: 6px 26px; margin-top: 22px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px; color: var(--ink-3);
+}
+.meta b { color: var(--ink-2); font-weight: 500; }
+
+/* -------------------------------------------------------------- layout */
+
+section { display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 0 22px; padding-top: 52px; }
+.num {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px; font-weight: 600; color: var(--accent); padding-top: 11px;
+}
+.col { min-width: 0; }
+
+h2 {
+  font-family: "Archivo", Helvetica, Arial, sans-serif;
+  font-weight: 600; font-size: clamp(23px, 3vw, 30px); line-height: 1.15;
+  letter-spacing: -0.018em; margin: 0 0 13px; text-wrap: balance;
+  border-top: 1px solid var(--rule); padding-top: 11px;
+}
+h3 {
+  font-family: "Archivo", Helvetica, Arial, sans-serif;
+  font-weight: 600; font-size: 16px; margin: 26px 0 7px;
+}
+p { margin: 0 0 14px; max-width: 66ch; }
+.col > ul, .col > ol { max-width: 66ch; padding-left: 1.1em; margin: 0 0 14px; }
+li { margin-bottom: 6px; }
+li::marker { color: var(--ink-3); }
+.lede { font-size: 19px; color: var(--ink-2); max-width: 60ch; }
+strong { font-weight: 600; }
+a { color: var(--accent); text-underline-offset: 2px; }
+a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+code {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 0.86em; background: var(--accent-soft);
+  padding: 0.06em 0.32em; border-radius: 2px; color: var(--ink);
+}
+
+/* ------------------------------------------------------------- devices */
+
+.callout {
+  border-left: 3px solid var(--accent); background: var(--surface);
+  padding: 15px 19px; margin: 22px 0; max-width: 66ch;
+}
+.callout p:last-child { margin-bottom: 0; }
+.callout .tag {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 10.5px; letter-spacing: 0.13em; text-transform: uppercase;
+  color: var(--accent); display: block; margin-bottom: 5px;
+}
+.callout.warn { border-left-color: var(--warn); }
+.callout.warn .tag { color: var(--warn); }
+
+.tablebox {
+  overflow-x: auto; margin: 20px 0 22px;
+  border-top: 1px solid var(--ink); border-bottom: 1px solid var(--rule);
+}
+table {
+  border-collapse: collapse; width: 100%;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12.5px; font-variant-numeric: tabular-nums;
+}
+th {
+  text-align: left; font-weight: 600; font-size: 10.5px;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3);
+  padding: 9px 16px 9px 0; border-bottom: 1px solid var(--rule); white-space: nowrap;
+}
+th.n, td.n { text-align: right; }
+td {
+  padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule-soft);
+  color: var(--ink-2); vertical-align: top;
+}
+td:first-child { color: var(--ink); }
+tr:last-child td { border-bottom: none; }
+.ok { color: var(--good); }
+.no { color: var(--bad); }
+
+figure { margin: 26px 0 8px; }
+figcaption {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11.5px; color: var(--ink-3); line-height: 1.55;
+  margin-top: 10px; max-width: 64ch;
+}
+.figbox {
+  background: var(--surface); border: 1px solid var(--rule-soft);
+  overflow-x: auto; padding: 20px 18px 14px;
+}
+svg { display: block; }
+
+.key {
+  display: flex; gap: 20px; flex-wrap: wrap; align-items: center;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px; color: var(--ink-2); margin: 0 0 14px;
+}
+.key i { width: 14px; height: 10px; display: inline-block; border-radius: 2px; margin-right: 7px; vertical-align: -1px; }
+
+.wide { max-width: none; }
+
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 18px; }
+.pill {
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11px; padding: 4px 9px; border: 1px solid var(--rule);
+  border-radius: 2px; color: var(--ink-2); background: var(--surface);
+}
+.pill b { color: var(--ink); font-weight: 600; }
+
+footer {
+  margin-top: 64px; border-top: 2px solid var(--ink); padding-top: 15px;
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 11.5px; color: var(--ink-3);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+}
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  section { grid-template-columns: 1fr; padding-top: 40px; }
+  .num { padding-top: 0; margin-bottom: 5px; }
+  .wrap { padding: 0 16px 70px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="masthead">
+  <div class="eyebrow">Results &middot; run of 9 September 2026</div>
+  <h1>Bellinge Case Study</h1>
+  <p class="standfirst">DrainTwin-X built and measured on a real combined sewer network in Odense, with its published SWMM model, ten years of instrument records and a documented blockage to test against.</p>
+  <div class="meta">
+    <span><b>Network</b> 1015 conduits, 51.25 km, 100 to 2250 mm</span>
+    <span><b>Instruments</b> 9 level, 1 flow, 6 pump</span>
+    <span><b>Simulations</b> 609 SWMM runs</span>
+    <span><b>Streets</b> 8207 OSM nodes</span>
+  </div>
+</header>
+
+<section>
+  <div class="num">01</div>
+  <div class="col">
+    <h2>What this is</h2>
+    <p class="lede">A working system, not a mock-up. Everything below is computed from the published Bellinge data.</p>
+    <p>The twin is built by parsing the real SWMM input file into a graph with derived slopes and Manning capacities, and it is validated before anything is simulated. Blockages are injected by scaling a conduit cross-section so the flow area falls by exactly the stated fraction, with a Borda-Carnot loss for the constriction. Every candidate conduit in two districts was simulated under two weather regimes to build a signature library, and further runs produced competing explanations, held-out test faults and a sensor-placement study.</p>
+    <p>Three commitments shape the numbers. Channel uncertainty is measured against real observations rather than assumed from instrument accuracy. The detection threshold is read off a simulated null for the descriptor actually in use, not from a chi-square approximation that does not apply. And the temperature and set size are fitted on faults at severities that are then never scored.</p>
+    <div class="pills">
+      <span class="pill"><b>342</b> library runs</span>
+      <span class="pill"><b>171</b> placement runs</span>
+      <span class="pill"><b>88</b> held-out faults</span>
+      <span class="pill"><b>12</b> competing explanations</span>
+      <span class="pill"><b>2</b> real storms replayed</span>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="num">02</div>
+  <div class="col">
+    <h2>The model has real defects, and they are reported</h2>
+    <p>Structural validation runs before any simulation and never repairs anything silently. On the published Bellinge model it finds:</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Finding</th><th class="n">Count</th><th>What it means</th></tr></thead>
+        <tbody>
+          <tr><td>diameter decreases downstream</td><td class="n">60</td><td>usually a data-entry reversal, occasionally a real throttle</td></tr>
+          <tr><td>adverse slope</td><td class="n">18</td><td>downstream invert above the upstream one</td></tr>
+          <tr><td>zero slope</td><td class="n">9</td><td>flat reach, capacity undefined by Manning</td></tr>
+          <tr><td>no path to any outfall</td><td class="n">1</td><td>node G72R70B drains nowhere in the directed graph</td></tr>
+          <tr><td>dangling links, missing geometry, zero length</td><td class="n">0</td><td>nothing blocking; the model can be simulated</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>None of these stop the run, and that distinction matters. A district gets a readiness score from these checks before anyone is invited to believe a number the system produces.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">03</div>
+  <div class="col">
+    <h2>Uncertainty measured against reality</h2>
+    <p>The twin was replayed over a real storm on 20 July 2020 and compared against the recorded level at each monitored structure. The twin carries a standing offset at each one, which is bias rather than noise, so it is removed first. What is left is the spread a change detector actually has to beat.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Structure</th><th class="n">Sigma, m</th><th>Structure</th><th class="n">Sigma, m</th></tr></thead>
+        <tbody>
+          <tr><td>G73F010</td><td class="n">0.017</td><td>G71F090</td><td class="n">0.109</td></tr>
+          <tr><td>G71F68Yp1 (flow)</td><td class="n">0.026</td><td>G80F11B</td><td class="n">0.279</td></tr>
+          <tr><td>G71F06R</td><td class="n">0.041</td><td>G80F13P</td><td class="n">0.317</td></tr>
+          <tr><td>G72K020</td><td class="n">0.063</td><td>G80F66Y</td><td class="n">0.531</td></tr>
+          <tr><td>G71F05R basin</td><td class="n">0.610</td><td>G71F68Y sump</td><td class="n">0.685</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The median is 0.194 m. A typical instrument accuracy assumption would be a centimetre. Using the measured figures instead of the assumed ones changes every result in this document, and it is the single most consequential choice in the build.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">04</div>
+  <div class="col">
+    <h2>A real blockage, and what the twin saw</h2>
+    <p>The dataset's list of known failures records that the throttle pipe between the G71F04R and G71F06R structures was blocked from 23 to 28 July 2020, naming the instruments it affected. Exactly one conduit in the model matches its recorded diameter of 277 mm, and it lies on the path between those two structures.</p>
+    <p>The twin was replayed over a storm inside that window and over a comparable storm three days before it. The change in residual at each instrument, in units of that instrument's own spread, is the signature.</p>
+
+    <figure class="wide">
+      <div class="figbox">
+        <div class="key">
+          <span><i style="background: var(--cat-a)"></i>documented as affected</span>
+          <span><i style="background: var(--cat-b)"></i>other instruments</span>
+          <span>shift during the blockage, in sigma</span>
+        </div>
+        <svg viewBox="0 0 600 330" width="600" height="330" role="img"
+             aria-label="Change in twin residual at each instrument during the July 2020 blockage. The four documented-affected instruments move by 3.8 to 7.3 sigma; the four in other catchments move by less than 0.3 sigma.">
+          <!-- grid -->
+          <g stroke="var(--rule-soft)" stroke-width="1">
+            <line x1="264" y1="26" x2="264" y2="288"/>
+            <line x1="332" y1="26" x2="332" y2="288"/>
+            <line x1="400" y1="26" x2="400" y2="288"/>
+            <line x1="468" y1="26" x2="468" y2="288"/>
+            <line x1="536" y1="26" x2="536" y2="288"/>
+          </g>
+          <line x1="264" y1="26" x2="264" y2="288" stroke="var(--ink-3)" stroke-width="1.5"/>
+
+          <g font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-3)" text-anchor="middle">
+            <text x="264" y="306">0</text>
+            <text x="332" y="306">+2</text>
+            <text x="400" y="306">+4</text>
+            <text x="468" y="306">+6</text>
+            <text x="536" y="306">+8</text>
+            <text x="196" y="306">-2</text>
+            <text x="128" y="306">-4</text>
+            <text x="332" y="322" fill="var(--ink-3)">shift in residual (sigma)</text>
+          </g>
+          <g stroke="var(--rule-soft)" stroke-width="1">
+            <line x1="196" y1="26" x2="196" y2="288"/>
+            <line x1="128" y1="26" x2="128" y2="288"/>
+          </g>
+
+          <!-- rows: 9 channels, 28px pitch from y=34 -->
+          <g font-family="IBM Plex Mono, monospace" font-size="11">
+            <!-- G71F090 +7.27 -->
+            <text x="112" y="42" text-anchor="end" fill="var(--ink)">G71F090</text>
+            <rect x="264" y="32" width="247" height="14" rx="3" fill="var(--cat-a)"/>
+            <text x="519" y="42" fill="var(--ink-2)">+7.3</text>
+            <!-- G71F68Y +5.13 -->
+            <text x="112" y="70" text-anchor="end" fill="var(--ink)">G71F68Y</text>
+            <rect x="264" y="60" width="174" height="14" rx="3" fill="var(--cat-a)"/>
+            <text x="446" y="70" fill="var(--ink-2)">+5.1</text>
+            <!-- G71F06R -3.80 -->
+            <text x="112" y="98" text-anchor="end" fill="var(--ink)">G71F06R</text>
+            <rect x="135" y="88" width="129" height="14" rx="3" fill="var(--cat-a)"/>
+            <text x="127" y="98" text-anchor="end" fill="var(--ink-2)">-3.8</text>
+            <!-- G71F68Yp1 -0.23 -->
+            <text x="112" y="126" text-anchor="end" fill="var(--ink)">G71F68Yp1</text>
+            <rect x="256" y="116" width="8" height="14" rx="3" fill="var(--cat-a)"/>
+            <text x="248" y="126" text-anchor="end" fill="var(--ink-2)">-0.2</text>
+            <!-- G71F05R_skyl +3.36 -->
+            <text x="112" y="154" text-anchor="end" fill="var(--ink)">G71F05R basin</text>
+            <rect x="264" y="144" width="114" height="14" rx="3" fill="var(--cat-b)"/>
+            <text x="386" y="154" fill="var(--ink-2)">+3.4</text>
+            <!-- G73F010 +1.24 -->
+            <text x="112" y="182" text-anchor="end" fill="var(--ink)">G73F010</text>
+            <rect x="264" y="172" width="42" height="14" rx="3" fill="var(--cat-b)"/>
+            <text x="314" y="182" fill="var(--ink-2)">+1.2</text>
+            <!-- G80F66Y +0.27 -->
+            <text x="112" y="210" text-anchor="end" fill="var(--ink)">G80F66Y</text>
+            <rect x="264" y="200" width="9" height="14" rx="3" fill="var(--cat-b)"/>
+            <text x="281" y="210" fill="var(--ink-2)">+0.3</text>
+            <!-- G80F13P -0.03 -->
+            <text x="112" y="238" text-anchor="end" fill="var(--ink)">G80F13P</text>
+            <rect x="263" y="228" width="2" height="14" rx="1" fill="var(--cat-b)"/>
+            <text x="281" y="238" fill="var(--ink-2)">-0.0</text>
+            <!-- G80F11B -0.27 -->
+            <text x="112" y="266" text-anchor="end" fill="var(--ink)">G80F11B</text>
+            <rect x="255" y="256" width="9" height="14" rx="3" fill="var(--cat-b)"/>
+            <text x="247" y="266" text-anchor="end" fill="var(--ink-2)">-0.3</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Level rises 7.3 sigma immediately upstream of the throttle and falls 3.8 sigma below it, which is the shape a partial blockage has. The pump sump fills while its pump does not run, which the twin does not reproduce. The G71F05R basin is in the same catchment and moves too, although the dataset does not list it as affected. The four instruments in other catchments stay inside a third of a sigma.</figcaption>
+    </figure>
+
+    <p>The whole residual has a magnitude of 10.3 sigma, so detection is not in doubt. Localisation is harder. Ranking all 170 candidate conduits by how well their simulated signature matches the observed one puts the documented pipe <strong>fifth of 170</strong>, with a cosine of 0.81 against 0.94 for the leading candidate; the pipe immediately adjacent to it ranks fourth.</p>
+
+    <div class="callout warn">
+      <span class="tag">The honest failure</span>
+      <p>Under the gate's own rules the leading candidate holds enough of the posterior to be asserted, so on this one real fault the system would have sent a crew to the wrong reach, roughly 300 m away in the network and out of hose range of the true pipe. The twin was calibrated for 2012 and the event is from 2020, the sensor datums moved in between, and the real response includes a pump that stopped running. This is a calibration-transfer failure rather than a method failure, but it is the result, and it is what a second year of data would be spent on.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="num">05</div>
+  <div class="col">
+    <h2>Most of the network is invisible</h2>
+    <p>With the measured uncertainty applied, a blockage at 75% area loss produces a signature above the noise on <strong>9 of the 170 studied conduits</strong> during a major storm, which is 10.7% of that pipe length. In dry weather the figure is zero: no conduit in either district produces a detectable signature at all when only dry weather flow is moving.</p>
+    <p>Of the nine, four are uniquely resolvable. The other five form a single equivalence class: a chain of pipes in series between two instrumented points, where a fault in any one of them produces the same evidence as a fault in any other. That is not a shortcoming of the matcher. It is what a serial reach with no instrumentation between its ends looks like.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Resolution cell</th><th class="n">Signature</th><th>Reading</th></tr></thead>
+        <tbody>
+          <tr><td>G71F265_G71F070_l2</td><td class="n">11.8</td><td>the 277 mm throttle; the single most observable pipe in the district</td></tr>
+          <tr><td>G71F070_G71F06R_l1</td><td class="n">10.7</td><td>immediately downstream of it</td></tr>
+          <tr><td>G71F06R_G71F060_l1</td><td class="n">8.5</td><td>below the G71F06R structure</td></tr>
+          <tr><td>five pipes, G71F010 to G71F060</td><td class="n">8.1</td><td>a serial chain; a fault anywhere in it looks identical</td></tr>
+          <tr><td>G71F05R_G71F04R_l1</td><td class="n">6.6</td><td>the 2.2 m trunk between two monitored basins</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>It is worth noting which pipe the analysis ranks first. The conduit whose blockage the existing sensors can see most clearly is the same 277 mm throttle pipe that actually blocked in July 2020. The instruments were placed around it for a reason.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">06</div>
+  <div class="col">
+    <h2>Localisation, and the size of the honest answer</h2>
+    <p>Eighty-eight held-out faults were simulated at severities the library never contained. Those at 40% and 90% area loss were used to fit the posterior temperature and the credible set level, and are excluded from everything below. The rest were scored.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>On conduits the sensors can see</th><th class="n">Value</th></tr></thead>
+        <tbody>
+          <tr><td>held-out faults</td><td class="n">19</td></tr>
+          <tr><td>detected</td><td class="n">16</td></tr>
+          <tr><td>top candidate is the true conduit</td><td class="n">37%</td></tr>
+          <tr><td>true conduit inside the credible set</td><td class="n ok">79%</td></tr>
+          <tr><td>median credible set size</td><td class="n">4 pipes</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Point identification is unreliable and the set is where the value sits. The 79% is not an accident of the threshold: the nominal posterior mass was chosen on the calibration faults so that the achieved coverage would meet 80%, in the spirit of conformal prediction, and it transferred to unseen severities within a point.</p>
+    <p>On the 45 held-out faults sitting in blind spots, 40 produced no detection at all. That is the correct behaviour, and it is only visible as a result because the test set was stratified by what the instruments can see.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">07</div>
+  <div class="col">
+    <h2>What the gate refuses</h2>
+    <p>Every residual is made to compete against the explanations that most often masquerade as a blockage: a single instrument drifting, a rain gauge wrong by 30% either way, and a district whose roughness needs recalibrating by 30% either way. A residual that collapses into noise when one instrument is set aside is that instrument, not a fault.</p>
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr><th>Presented with</th><th class="n">Cases</th><th class="n">Asserted</th><th class="n">Insufficient</th><th class="n">Silent</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>quiet data, no fault</td><td class="n">40</td><td class="n ok">0</td><td class="n">0</td><td class="n">40</td></tr>
+          <tr><td>a drifting level sensor</td><td class="n">6</td><td class="n ok">0</td><td class="n">6</td><td class="n">0</td></tr>
+          <tr><td>rainfall wrong by 30%</td><td class="n">2</td><td class="n ok">0</td><td class="n">0</td><td class="n">2</td></tr>
+          <tr><td>roughness wrong by 30%</td><td class="n">4</td><td class="n ok">0</td><td class="n">2</td><td class="n">2</td></tr>
+          <tr><td>blockage in a blind spot</td><td class="n">45</td><td class="n ok">0</td><td class="n">5</td><td class="n">40</td></tr>
+          <tr><td>blockage the sensors can see</td><td class="n">19</td><td class="n">4</td><td class="n">13</td><td class="n">2</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Nothing false was asserted anywhere. The price is severe: of 19 visible blockages the gate committed to a pipe four times, and half of those named the right one. This is the selective-prediction trade-off made explicit rather than hidden, and at this sample size the risk-coverage curve is too sparse to be worth plotting.</p>
+    <div class="callout">
+      <span class="tag">Why refusal is useful rather than annoying</span>
+      <p>An "insufficient" verdict names what it is missing. Where a single instrument explains the residual it asks for a field check on that structure; where a rain input could account for it, radar over the catchment; where the evidence names several pipes and no one trip covers them, a camera run from a chamber that does.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="num">08</div>
+  <div class="col">
+    <h2>Planning the trip around the whole credible set</h2>
+    <p>A fault lives in the hydraulic graph and a crew moves on the street graph, and the two touch only at manholes. Reach is computed along the network and is bounded by payable hose, by the narrowest pipe on the path and by how many chambers the head must negotiate, so the set of chambers that can serve a given pipe is usually much smaller than the set of nearby ones.</p>
+    <p>The planner was compared against the obvious baseline of driving to a chamber on the single most likely pipe, across 14 detected faults, using the real street network of Odense with its one-way and weight restrictions.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Across 14 dispatches</th><th class="n">Cover the credible set</th><th class="n">Nearest chamber</th></tr></thead>
+        <tbody>
+          <tr><td>posterior mass the trip covers</td><td class="n ok">59%</td><td class="n">30%</td></tr>
+          <tr><td>trips that reach the true conduit</td><td class="n ok">43%</td><td class="n">21%</td></tr>
+          <tr><td>mean total time</td><td class="n">55 min</td><td class="n">49 min</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>Choosing the chamber by covered probability per hour doubles the chance the trip reaches the actual fault, for about six minutes more on site. Setup, not travel, dominates that time: opening a deep chamber on a trafficked road costs far more than driving to it.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">09</div>
+  <div class="col">
+    <h2>Where the tenth instrument should go</h2>
+    <p>The same blockages were simulated again with every chamber in both districts recorded, which turns "what can we see" into "what would we see if we added one". Each candidate set is judged against the null for its own size, so a larger sensor set earns nothing merely for having more channels.</p>
+
+    <figure>
+      <div class="figbox">
+        <svg viewBox="0 0 700 230" width="700" height="230" role="img"
+             aria-label="Detectable pipe length rises from 10.7 percent today to 16.0 percent after adding three level sensors.">
+          <g stroke="var(--rule-soft)" stroke-width="1">
+            <line x1="196" y1="18" x2="196" y2="182"/>
+            <line x1="292" y1="18" x2="292" y2="182"/>
+            <line x1="388" y1="18" x2="388" y2="182"/>
+            <line x1="484" y1="18" x2="484" y2="182"/>
+            <line x1="580" y1="18" x2="580" y2="182"/>
+          </g>
+          <line x1="196" y1="18" x2="196" y2="182" stroke="var(--ink-3)" stroke-width="1.5"/>
+          <g font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-3)" text-anchor="middle">
+            <text x="196" y="200">0</text>
+            <text x="292" y="200">5</text>
+            <text x="388" y="200">10</text>
+            <text x="484" y="200">15</text>
+            <text x="580" y="200">20</text>
+            <text x="388" y="218">detectable share of pipe length (%)</text>
+          </g>
+          <g font-family="IBM Plex Mono, monospace" font-size="11">
+            <text x="186" y="38" text-anchor="end" fill="var(--ink)">today</text>
+            <rect x="196" y="28" width="205" height="15" rx="3" fill="var(--accent)"/>
+            <text x="409" y="38" fill="var(--ink-2)">10.7%  ·  9 conduits</text>
+
+            <text x="186" y="72" text-anchor="end" fill="var(--ink)">+ G71F130</text>
+            <rect x="196" y="62" width="246" height="15" rx="3" fill="var(--accent)"/>
+            <text x="450" y="72" fill="var(--ink-2)">12.8%  ·  13 conduits</text>
+
+            <text x="186" y="106" text-anchor="end" fill="var(--ink)">+ G80F380</text>
+            <rect x="196" y="96" width="276" height="15" rx="3" fill="var(--accent)"/>
+            <text x="480" y="106" fill="var(--ink-2)">14.4%  ·  17 conduits</text>
+
+            <text x="186" y="140" text-anchor="end" fill="var(--ink)">+ G80F560</text>
+            <rect x="196" y="130" width="307" height="15" rx="3" fill="var(--accent)"/>
+            <text x="511" y="140" fill="var(--ink-2)">16.0%  ·  21 conduits</text>
+          </g>
+          <text x="196" y="168" font-family="IBM Plex Mono, monospace" font-size="10" fill="var(--ink-3)">177 candidate chambers evaluated, greedy forward selection</text>
+        </svg>
+      </div>
+      <figcaption>Three well-placed level sensors would more than double the number of conduits whose blockage the system could see, from 9 to 21. A candidate instrument is credited with the median measured uncertainty of the existing ones, not with its datasheet accuracy, so a hypothetical sensor is never assumed to behave better than the ones the city already owns.</figcaption>
+    </figure>
+
+    <p>This is the output a utility can act on before anything else in the system is trusted, and it comes out of the same simulations the diagnosis uses.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">10</div>
+  <div class="col">
+    <h2>One event, all the way through</h2>
+    <p>A 70% blockage was injected into the 277 mm throttle pipe during the 29 June 2012 storm, and nothing downstream was told where it was.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Stage</th><th>Output</th></tr></thead>
+        <tbody>
+          <tr><td>residuals</td><td>+7.6 sigma at G71F04R, -7.8 at G71F06R, -3.6 on pump flow, controls under 1.6</td></tr>
+          <tr><td>detection</td><td>12.3 sigma against a threshold of 4.85</td></tr>
+          <tr><td>credible set</td><td>2 pipes holding 98% of the posterior; the true one leads at 49%</td></tr>
+          <tr><td>gate</td><td class="ok">assert, outscoring the best alternative by 0.66</td></tr>
+          <tr><td>access</td><td>chamber G71F060, jet truck, 69 m hose run, covers 98% of the set in 43 min</td></tr>
+          <tr><td>baseline</td><td>nearest chamber covers 49% in 45 min</td></tr>
+          <tr><td>entry safety</td><td>360 min window, limited by a predicted rate of rise at +375 min</td></tr>
+          <tr><td>verification, storm</td><td class="ok">pass: 0.2 sigma from the repaired twin, 6.4 from the still-faulty one, controls flat</td></tr>
+          <tr><td>verification, work not done</td><td class="no">fail, correctly</td></tr>
+          <tr><td>verification, dry window</td><td>pending: the two counterfactuals differ by 0.0 sigma, so nothing can be concluded</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p>The last line is the one worth keeping. Verification is gated the same way diagnosis is, so a repair carried out in dry weather stays open until a storm arrives that could tell the two counterfactuals apart. Declaring success in that window would be a guess dressed as a check.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">11</div>
+  <div class="col">
+    <h2>What is weak</h2>
+    <ul>
+      <li><strong>Model error is treated as white noise.</strong> Real twin error is autocorrelated, so the moving average that suppresses noise in this study would help less in service, and the detection threshold is correspondingly optimistic.</li>
+      <li><strong>The real fault was mislocated.</strong> One documented blockage is a sample of one, and on it the system ranked the true pipe fifth and would have dispatched to the wrong reach. Calibrating the twin to the year of the event is the obvious next step.</li>
+      <li><strong>Blockages are prismatic.</strong> A conduit's whole length is narrowed because SWMM conduits are uniform, which overstates the loss of storage on long reaches.</li>
+      <li><strong>Chamber difficulty is derived, not surveyed.</strong> Depth comes from the model and traffic exposure from the road class in OpenStreetMap. Cover type, seizure history and parking pressure are the fields a utility would supply and the ones that most change setup time.</li>
+      <li><strong>Assertions are rare.</strong> Four of nineteen visible blockages were committed to. Whether that is the right operating point is a decision about the cost of a wasted crew against the cost of a missed flood, and the system should be tuned against those costs rather than against accuracy.</li>
+    </ul>
+    <h3>What would change the numbers most</h3>
+    <p>Three sensors, in the places named above. Everything else in this report is bounded by how little of the network nine instruments can see.</p>
+  </div>
+</section>
+
+<footer>
+  <span>DrainTwin-X &middot; Bellinge (Odense, DK) &middot; SWMM model v021</span>
+  <span>data: doi.org/10.11583/DTU.c.5029124 &middot; streets from OpenStreetMap</span>
+</footer>
+
+</div>
