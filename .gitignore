@@ -1,0 +1,27 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+.claude/
+
+# case-study download, several GB
+data/raw/
+
+# built by scripts/serve.py
+site/
+
+# simulation outputs, rebuilt by the scripts
+runs/library*/
+runs/placement/
+runs/testset/
+runs/alternatives/
+runs/scene.json
+viewer/draintwin_viewer.html
+
+# imported models, except the ones the demo sites point at
+runs/imported/*
+!runs/imported/newcity2.inp
+!runs/imported/newcity2.import.json
+!runs/imported/newcity2_designstorm.dat
+!runs/imported/from_degrees.inp
+!runs/imported/from_degrees.import.json
