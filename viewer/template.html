@@ -1,0 +1,1121 @@
+<title>DrainTwin-X Bellinge</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<style>
+:root {
+  --ground:    #0B1114;
+  --panel:     #111A1E;
+  --panel-2:   #162126;
+  --rule:      #24343A;
+  --ink:       #DCE7E6;
+  --ink-2:     #93A6A7;
+  --ink-3:     #63767A;
+  --teal:      #4FC3D4;
+  --teal-dim:  #1E5A66;
+  --amber:     #E0A73C;
+  --brick:     #E37A5E;
+  --moss:      #63C48F;
+  --violet:    #9B8CD8;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--ink);
+  font-family: "IBM Plex Mono", ui-monospace, monospace;
+  font-size: 12px;
+}
+
+/* The page scrolls normally and the canvas sticks. Fixed positioning and a
+   locked body break scrolling wherever the page is embedded rather than opened
+   on its own. */
+#grid {
+  display: grid;
+  grid-template-columns: 276px minmax(0, 1fr) 324px;
+  align-items: start;
+  gap: 0;
+}
+#stage {
+  grid-column: 2; grid-row: 1;
+  position: sticky;
+  top: 44px;
+  height: calc(100vh - 52px);
+  min-height: 340px;
+  border-left: 1px solid var(--rule);
+  border-right: 1px solid var(--rule);
+  overflow: hidden;
+}
+canvas { display: block; touch-action: pan-y; }
+
+.hud {
+  background: rgba(17, 26, 30, 0.93);
+  border: 1px solid var(--rule);
+}
+
+/* ------------------------------------------------------------- top bar */
+
+#top {
+  position: sticky; top: 0; z-index: 8;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 9px 16px;
+  border-width: 0 0 1px 0;
+  flex-wrap: wrap;
+}
+#top h1 {
+  font-family: "Archivo", sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  margin: 0;
+  white-space: nowrap;
+}
+#top .case { color: var(--ink-3); font-size: 11px; }
+#modes { display: flex; gap: 0; }
+#modes button {
+  font-family: inherit;
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  background: transparent;
+  color: var(--ink-2);
+  border: 1px solid var(--rule);
+  border-right-width: 0;
+  padding: 6px 11px;
+  cursor: pointer;
+}
+#modes button:last-child { border-right-width: 1px; }
+#modes button[aria-pressed="true"] { background: var(--teal-dim); color: #EAFBFF; }
+#modes button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+/* --------------------------------------------------------- side panels */
+
+#left { grid-column: 1; grid-row: 1; }
+#right { grid-column: 3; grid-row: 1; }
+#left, #right {
+  border-width: 0;
+  background: transparent;
+  padding: 16px 16px 40px;
+  min-width: 0;
+}
+
+h2 {
+  font-family: "Archivo", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--teal);
+  margin: 22px 0 8px;
+  font-weight: 600;
+}
+h2:first-child { margin-top: 0; }
+
+.kv { display: flex; justify-content: space-between; gap: 10px; padding: 3px 0; }
+.kv span:first-child { color: var(--ink-3); }
+.kv span:last-child { color: var(--ink); text-align: right; font-variant-numeric: tabular-nums; }
+
+.bar {
+  height: 5px;
+  background: var(--panel-2);
+  margin: 3px 0 8px;
+  position: relative;
+  overflow: hidden;
+}
+.bar i { position: absolute; inset: 0 auto 0 0; background: var(--teal); display: block; }
+
+.legend { display: grid; gap: 5px; margin: 6px 0 4px; }
+.legend div { display: flex; align-items: center; gap: 8px; color: var(--ink-2); font-size: 11px; }
+.chip { width: 18px; height: 4px; flex: none; border-radius: 1px; }
+
+.note { color: var(--ink-3); font-size: 11px; line-height: 1.5; margin: 6px 0 0; }
+
+.verdict {
+  border-left: 2px solid var(--amber);
+  padding: 8px 10px;
+  background: var(--panel-2);
+  margin: 8px 0;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+.verdict b { color: var(--ink); display: block; margin-bottom: 4px; font-size: 11px;
+  letter-spacing: 0.08em; text-transform: uppercase; }
+.verdict.assert { border-color: var(--moss); }
+.verdict.insufficient { border-color: var(--amber); }
+.verdict.no_fault { border-color: var(--ink-3); }
+.verdict.pass { border-color: var(--moss); }
+.verdict.pending { border-color: var(--violet); }
+.verdict.fail { border-color: var(--brick); }
+
+table { width: 100%; border-collapse: collapse; font-size: 11px; }
+td { padding: 3px 0; border-bottom: 1px solid var(--rule); color: var(--ink-2);
+  font-variant-numeric: tabular-nums; }
+td:last-child { text-align: right; color: var(--ink); }
+tr:last-child td { border-bottom: none; }
+
+.toggle { display: flex; align-items: center; gap: 8px; padding: 4px 0; cursor: pointer; color: var(--ink-2); }
+.toggle input { accent-color: var(--teal); }
+
+#pick {
+  position: absolute;
+  left: 12px; bottom: 12px;
+  width: min(300px, calc(100% - 24px));
+  padding: 11px 13px;
+  display: none;
+  backdrop-filter: blur(8px);
+}
+#pick.on { display: block; }
+#pick .id { color: var(--teal); font-weight: 600; margin-bottom: 6px; word-break: break-all; }
+
+#views { display: flex; gap: 0; margin-left: auto; }
+#views button {
+  font-family: inherit; font-size: 10px; letter-spacing: 0.07em;
+  text-transform: uppercase; padding: 6px 9px;
+  background: rgba(17, 26, 30, 0.93); color: var(--ink-2);
+  border: 1px solid var(--rule); border-right-width: 0; cursor: pointer;
+}
+#views button:last-child { border-right-width: 1px; }
+#views button[aria-pressed="true"] { background: var(--teal-dim); color: #EAFBFF; }
+#views button:hover { color: var(--ink); }
+#views button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+
+#zoom {
+  position: absolute; right: 12px; bottom: 12px; z-index: 2;
+  display: flex; flex-direction: column; gap: 4px;
+}
+#zoom button {
+  font-family: inherit; font-size: 16px; line-height: 1;
+  width: 34px; height: 34px;
+  background: rgba(17, 26, 30, 0.93);
+  color: var(--ink-2); border: 1px solid var(--rule); cursor: pointer;
+}
+#zoom button#zfit, #zoom button#ztilt { font-size: 8.5px; letter-spacing: 0.06em; }
+#zoom button:hover { color: var(--ink); border-color: var(--teal); }
+#zoom button:focus-visible { outline: 2px solid var(--teal); outline-offset: 1px; }
+
+#tour {
+  position: absolute; left: 12px; right: 12px; bottom: 12px;
+  max-width: 560px;
+  background: rgba(17, 26, 30, 0.95);
+  border: 1px solid var(--rule);
+  padding: 12px 14px;
+  display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap;
+}
+#tour .tstep { flex: 1 1 260px; min-width: 0; }
+#tour b { display: block; color: var(--teal); font-size: 11px; letter-spacing: 0.1em;
+  text-transform: uppercase; margin-bottom: 5px; }
+#tour span { color: var(--ink-2); line-height: 1.5; }
+#tour .tnav { display: flex; gap: 6px; align-items: center; }
+#tour .tnav button {
+  font-family: inherit; font-size: 10.5px; letter-spacing: 0.06em;
+  text-transform: uppercase; padding: 7px 13px;
+  background: transparent; color: var(--ink-2);
+  border: 1px solid var(--rule); cursor: pointer;
+}
+#tour .tnav button:hover { color: var(--ink); border-color: var(--teal); }
+#tour #tour-next { background: var(--teal-dim); color: #EAFBFF; border-color: var(--teal-dim); }
+#tour #tour-count { color: var(--ink-3); font-size: 10.5px; }
+#tour.done { display: none; }
+
+#headline { display: grid; gap: 1px; background: var(--rule); border: 1px solid var(--rule);
+  margin-bottom: 4px; }
+#headline .h { background: var(--panel); padding: 11px 13px; }
+#headline .k { color: var(--ink-3); font-size: 10.5px; letter-spacing: 0.09em;
+  text-transform: uppercase; }
+#headline .v { font-family: "Archivo", sans-serif; font-size: 26px; font-weight: 700;
+  letter-spacing: -0.02em; margin-top: 2px; }
+#headline .s { color: var(--ink-2); font-size: 11px; margin-top: 1px; line-height: 1.45; }
+
+#hint {
+  position: absolute; left: 12px; top: 12px;
+  color: var(--ink-3); font-size: 10.5px; letter-spacing: 0.05em;
+  pointer-events: none;
+}
+
+#loading {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: var(--ground); color: var(--ink-3); z-index: 20;
+  font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+}
+
+@media (max-width: 1080px) {
+  #grid { grid-template-columns: 1fr; }
+  #stage {
+    /* relative, not static: the overlays inside are absolutely positioned and
+       need this element as their containing block */
+    grid-column: 1; grid-row: 1; position: relative; height: 56vh; min-height: 300px;
+    border-left: 0; border-right: 0; border-bottom: 1px solid var(--rule);
+  }
+  #left { grid-column: 1; grid-row: 2; border-bottom: 1px solid var(--rule); }
+  #right { grid-column: 1; grid-row: 3; }
+}
+@media (max-width: 700px) {
+  #stage { height: 46vh; }
+}
+</style>
+
+<div id="top" class="hud">
+  <h1>DrainTwin-X</h1>
+  <span class="case" id="caseline"></span>
+  <div id="views">
+    <button type="button" data-view="all">All</button>
+    <button type="button" data-view="studied">Districts</button>
+    <button type="button" data-view="event" aria-pressed="true">Event</button>
+    <button type="button" data-view="G71">G71</button>
+    <button type="button" data-view="G80">G80</button>
+  </div>
+  <div id="modes">
+    <button data-mode="coverage" aria-pressed="true">What we see</button>
+    <button data-mode="posterior" aria-pressed="false">The evidence</button>
+    <button data-mode="reach" aria-pressed="false">The visit</button>
+    <button data-mode="network" aria-pressed="false">Pipes</button>
+  </div>
+</div>
+
+<div id="grid">
+
+<div id="stage">
+  <div id="loading">building the twin</div>
+  <div id="tour">
+    <div class="tstep"><b id="tour-title">Take the tour</b><span id="tour-text">Five short steps through what this shows. You can also just drag the map around.</span></div>
+    <div class="tnav">
+      <button type="button" id="tour-prev">Back</button>
+      <button type="button" id="tour-next">Start</button>
+      <span id="tour-count"></span>
+    </div>
+  </div>
+  <div id="hint">drag to move &middot; scroll to zoom &middot; right-drag to tilt</div>
+  <div id="zoom">
+    <button type="button" id="zin" aria-label="Zoom in">+</button>
+    <button type="button" id="zout" aria-label="Zoom out">&minus;</button>
+    <button type="button" id="zfit" aria-label="Reset the view">RESET</button>
+    <button type="button" id="ztilt" aria-label="Tilt the view">TILT</button>
+  </div>
+  <div id="pick" class="hud">
+    <div class="id" id="pick-id"></div>
+    <div id="pick-body"></div>
+  </div>
+</div>
+
+<aside id="left">
+  <h2>In one look</h2>
+  <div id="headline"></div>
+
+  <h2 id="legend-title">Can we see a blockage here?</h2>
+  <div class="legend" id="legend"></div>
+  <p class="note" id="legend-note"></p>
+
+  <h2>The network</h2>
+  <div id="caseinfo"></div>
+
+  <h2>Show and hide</h2>
+  <label class="toggle"><input type="checkbox" id="t-roads" checked> streets</label>
+  <label class="toggle"><input type="checkbox" id="t-chambers" checked> chambers</label>
+  <label class="toggle"><input type="checkbox" id="t-sensors" checked> sensors</label>
+  <label class="toggle"><input type="checkbox" id="t-route" checked> crew route</label>
+
+  <h2>How much is covered</h2>
+  <div id="diag"></div>
+
+  <h2>How well it finds things</h2>
+  <div id="locsum"></div>
+
+  <h2>Where the next meter should go</h2>
+  <div id="place"></div>
+
+  <h2>Tested on a real blockage</h2>
+  <div id="realev"></div>
+</aside>
+
+<aside id="right">
+  <h2>The worked example</h2>
+  <div id="event"></div>
+
+  <h2>Is the evidence good enough?</h2>
+  <div id="gate"></div>
+
+  <h2>Sending a crew</h2>
+  <div id="plan"></div>
+
+  <h2>Is it safe to go in?</h2>
+  <div id="safety"></div>
+
+  <h2>Did the fix work?</h2>
+  <div id="verify"></div>
+</aside>
+
+</div>
+
+<script type="application/json" id="scene-data">__SCENE_JSON__</script>
+
+<script>
+(function () {
+  "use strict";
+  var S = JSON.parse(document.getElementById("scene-data").textContent);
+  var VZ = 3.0;              // vertical exaggeration, elevations are subtle here
+  var RSCALE = 5.0;          // pipe radius exaggeration so 250 mm pipes are visible
+  var MODE = "coverage";
+
+  // ------------------------------------------------------------ scene setup
+  var stage = document.getElementById("stage");
+  var scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x0B1114);
+  // Named views the reader can jump between, exported alongside the network.
+  // The whole city is in the scene, so the camera has to be able to pull back
+  // far enough to hold all of it and push in far enough to read one pipe.
+  var VIEWS = S.views || {};
+  var WORLD = (VIEWS.all && VIEWS.all.w) || Math.max(S.extent.width, S.extent.height, 800);
+  var SPAN = (VIEWS.event && VIEWS.event.w) || (VIEWS.studied && VIEWS.studied.w) || WORLD;
+  // depth cueing follows the camera rather than a fixed distance, so pulling
+  // back to the whole city does not turn everything into fog
+  scene.fog = new THREE.Fog(0x0B1114, 1, 2);
+
+  var camera = new THREE.PerspectiveCamera(48, 1, 1, WORLD * 24);
+  var renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  stage.appendChild(renderer.domElement);
+
+  scene.add(new THREE.AmbientLight(0x88a0a8, 0.75));
+  var key = new THREE.DirectionalLight(0xdff2f5, 0.85);
+  key.position.set(-420, 700, 380);
+  scene.add(key);
+  var rim = new THREE.DirectionalLight(0x4FC3D4, 0.35);
+  rim.position.set(500, -200, -400);
+  scene.add(rim);
+
+  var elevs = S.nodes.map(function (n) { return n.invert; });
+  var zRef = elevs.reduce(function (a, b) { return a + b; }, 0) / (elevs.length || 1);
+  function Z(v) { return (v - zRef) * VZ; }
+
+  var root = new THREE.Group();
+  scene.add(root);
+
+  // ------------------------------------------------------------------ roads
+  var roadGroup = new THREE.Group();
+  (function () {
+    var major = [], minor = [];
+    var groundZ = Z(Math.max.apply(null, S.nodes.map(function (n) { return n.ground; })) + 1.5);
+    S.roads.forEach(function (s) {
+      var big = ["motorway", "trunk", "primary", "secondary", "tertiary"].indexOf(s[4]) >= 0;
+      (big ? major : minor).push(s[0], groundZ, -s[1], s[2], groundZ, -s[3]);
+    });
+    [[minor, 0x2A3B41], [major, 0x415A61]].forEach(function (pair) {
+      if (!pair[0].length) return;
+      var g = new THREE.BufferGeometry();
+      g.setAttribute("position", new THREE.Float32BufferAttribute(pair[0], 3));
+      roadGroup.add(new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: pair[1] })));
+    });
+  })();
+  root.add(roadGroup);
+
+  // ----------------------------------------------------------- crew route
+  var routeGroup = new THREE.Group();
+  if (S.route && S.route.length > 1) {
+    var groundZ2 = Z(Math.max.apply(null, S.nodes.map(function (n) { return n.ground; })) + 3.0);
+    var pts = S.route.map(function (p) { return new THREE.Vector3(p[0], groundZ2, -p[1]); });
+    var curve = new THREE.CatmullRomCurve3(pts);
+    var tube = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, Math.min(pts.length * 4, 700), 3.2, 6, false),
+      new THREE.MeshBasicMaterial({ color: 0x4FC3D4 }));
+    routeGroup.add(tube);
+  }
+  root.add(routeGroup);
+
+  // ------------------------------------------------------------- chambers
+  var nodeById = {};
+  S.nodes.forEach(function (n) { nodeById[n.id] = n; });
+
+  var chamberGroup = new THREE.Group();
+  var sensorGroup = new THREE.Group();
+  // A thousand chambers as meshes would cost a thousand draw calls, so the
+  // ordinary ones are points and only the monitored structures are modelled.
+  (function () {
+    var pos = [];
+    S.nodes.forEach(function (n) {
+      if (n.sensor) return;
+      pos.push(n.x, Z(n.invert) + Math.max(n.depth, 0.6) * VZ * 0.5, -n.y);
+    });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    chamberGroup.add(new THREE.Points(g, new THREE.PointsMaterial({
+      color: 0x53707A, size: 3.4, sizeAttenuation: false, transparent: true, opacity: 0.75
+    })));
+  })();
+  S.nodes.forEach(function (n) {
+    if (!n.sensor) return;
+    var h = Math.max(n.depth, 1.0) * VZ;
+    var m = new THREE.Mesh(
+      new THREE.CylinderGeometry(5.0, 5.0, h, 12),
+      new THREE.MeshStandardMaterial({
+        color: 0x4FC3D4, emissive: 0x14424B, roughness: 0.7, metalness: 0.1
+      }));
+    m.position.set(n.x, Z(n.invert) + h / 2, -n.y);
+    m.userData = { node: n };
+    sensorGroup.add(m);
+  });
+  root.add(chamberGroup);
+  root.add(sensorGroup);
+
+  // -------------------------------------------------------------- conduits
+  var pipeGroup = new THREE.Group();
+  var pipes = [];                 // studied conduits, one mesh each
+  var restLinks = [];             // the rest of the city, one line segment each
+  (function () {
+    var pos = [], col = [];
+    S.links.forEach(function (l) {
+      var a = nodeById[l.us], b = nodeById[l.ds];
+      if (!a || !b) return;
+      var pa = new THREE.Vector3(a.x, Z(a.invert), -a.y);
+      var pb = new THREE.Vector3(b.x, Z(b.invert), -b.y);
+      var len = pa.distanceTo(pb);
+      if (len < 0.4) return;
+      if (l.studied) {
+        var r = Math.max(l.d / 2, 0.16) * RSCALE;
+        var m = new THREE.Mesh(
+          new THREE.CylinderGeometry(r, r, len, 8, 1, true),
+          new THREE.MeshStandardMaterial({
+            color: 0x5A7078, roughness: 0.6, metalness: 0.15,
+            transparent: true, opacity: 0.9
+          }));
+        m.position.copy(pa).add(pb).multiplyScalar(0.5);
+        m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0),
+          pb.clone().sub(pa).normalize());
+        m.userData = { link: l };
+        pipeGroup.add(m);
+        pipes.push(m);
+      } else {
+        restLinks.push(l);
+        pos.push(pa.x, pa.y, pa.z, pb.x, pb.y, pb.z);
+        var q = 0.55 + 0.45 * Math.min(l.d / 1.4, 1);
+        col.push(0.20 * q, 0.28 * q, 0.31 * q, 0.20 * q, 0.28 * q, 0.31 * q);
+      }
+    });
+    var g = new THREE.BufferGeometry();
+    g.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    var rest = new THREE.LineSegments(g, new THREE.LineBasicMaterial({
+      vertexColors: true, transparent: true, opacity: 0.85 }));
+    rest.userData = { rest: true };
+    pipeGroup.add(rest);
+    pipeGroup.userData.rest = rest;
+  })();
+  root.add(pipeGroup);
+
+  // ------------------------------------------------------------- colouring
+  // The same two colours the printed report uses, because the point they make
+  // is the point of the whole page: teal is a pipe a blockage would show up in,
+  // orange is one where it would not.
+  var C = {
+    seen: 0x5CC7D8, blind: 0xE0925C, outside: 0x53707A,
+    truth: 0xE3654A, cand: 0xE0A73C, reach: 0x63C48F, dim: 0x33464C
+  };
+  var maxEnergy = Math.max.apply(null, S.links.map(function (l) { return l.energy; }).concat([1]));
+  var COUNT = { seen: 0, blind: 0, outside: 0 };
+  S.links.forEach(function (l) {
+    if (!l.studied) COUNT.outside++;
+    else if (l.detectable) COUNT.seen++;
+    else COUNT.blind++;
+  });
+
+  function lerpColor(a, b, t) {
+    var ca = new THREE.Color(a), cb = new THREE.Color(b);
+    return ca.lerp(cb, Math.max(0, Math.min(1, t)));
+  }
+
+  function paint() {
+    pipes.forEach(function (m) {
+      var l = m.userData.link, col, op;
+      if (MODE === "coverage") {
+        if (l.detectable) {
+          var t = Math.pow(Math.min(l.energy / maxEnergy, 1), 0.45);
+          col = lerpColor(0x2E8FA1, C.seen, t); op = 1.0;
+        } else {
+          col = new THREE.Color(C.blind); op = 0.9;
+        }
+      } else if (MODE === "posterior") {
+        if (l.truth) { col = new THREE.Color(C.truth); op = 1.0; }
+        else if (l.credible) { col = lerpColor(C.dim, C.cand, 0.3 + l.p); op = 0.55 + 0.45 * l.p; }
+        else { col = new THREE.Color(C.dim); op = 0.14; }
+      } else if (MODE === "reach") {
+        if (l.in_reach && l.credible) { col = new THREE.Color(C.reach); op = 1.0; }
+        else if (l.in_reach) { col = lerpColor(C.dim, C.reach, 0.55); op = 0.6; }
+        else if (l.credible) { col = new THREE.Color(C.cand); op = 0.8; }
+        else { col = new THREE.Color(C.dim); op = 0.13; }
+      } else {
+        var q = Math.min(l.d / 1.2, 1);
+        col = lerpColor(0x3E5158, C.good, q); op = 0.85;
+      }
+      m.material.color.copy(col);
+      m.material.opacity = op;
+    });
+    renderLegend();
+  }
+
+  var LEGENDS = {
+    coverage: {
+      title: "Can we see a blockage here?",
+      note: "Every pipe was tested by simulating a blockage inside it and asking "
+        + "whether the city's existing meters would notice. Teal means yes. Orange "
+        + "means the blockage would happen and nobody would know.",
+      items: [["#5CC7D8", "we would see it  (" + COUNT.seen + " pipes)"],
+              ["#E0925C", "blind spot  (" + COUNT.blind + " pipes)"],
+              ["#53707A", "not assessed  (" + COUNT.outside + " pipes)"]]
+    },
+    posterior: {
+      title: "Where the evidence points",
+      note: "One storm, one blockage. The meters do not name a single pipe, they "
+        + "narrow it to a shortlist. Red is where the blockage actually was, so you "
+        + "can see how close the shortlist got.",
+      items: [["#E3654A", "the real blockage"],
+              ["#E0A73C", "on the shortlist"],
+              ["#33464C", "ruled out"]]
+    },
+    reach: {
+      title: "What one visit can cover",
+      note: "A crew opens one manhole and pushes a hose down it. Green is everything "
+        + "that hose reaches from the chosen cover. The cover is picked so a single "
+        + "visit covers as much of the shortlist as possible.",
+      items: [["#63C48F", "reachable and on the shortlist"],
+              ["#3E7C63", "reachable"],
+              ["#E0A73C", "on the shortlist but out of reach"]]
+    },
+    network: {
+      title: "The pipes themselves",
+      note: "Colour by pipe size. Manholes are drawn to their real depth and heights "
+        + "are stretched three times so the fall of the sewer is visible.",
+      items: [["#5CC7D8", "large trunk sewer"], ["#3E5158", "small side pipe"]]
+    }
+  };
+
+  function renderLegend() {
+    var L = LEGENDS[MODE];
+    document.getElementById("legend-title").textContent = L.title;
+    document.getElementById("legend-note").textContent = L.note;
+    document.getElementById("legend").innerHTML = L.items.map(function (it) {
+      return '<div><span class="chip" style="background:' + it[0] + '"></span>' + it[1] + '</div>';
+    }).join("");
+  }
+
+  var ray = new THREE.Raycaster();
+
+  // ----------------------------------------------------------- orbit camera
+  // Opens looking almost straight down, like a map. Tilt is there if wanted.
+  var PLAN_PHI = 0.16, TILT_PHI = 0.86;
+  var view0 = (VIEWS.event && VIEWS.event.w) ? VIEWS.event
+            : (VIEWS.studied && VIEWS.studied.w) ? VIEWS.studied : VIEWS.all;
+  var target = new THREE.Vector3(view0 ? view0.x : 0, 0, view0 ? -view0.y : 0);
+  var spherical = { r: Math.max(view0 ? view0.w : WORLD, 420) * 1.35,
+                    theta: 0.0, phi: PLAN_PHI };
+  var drag = null;
+
+  function updateCamera() {
+    spherical.phi = Math.max(0.04, Math.min(1.50, spherical.phi));
+    spherical.r = Math.max(25, Math.min(WORLD * 3.5, spherical.r));
+    // near and far planes and the fog all track the current distance, so the
+    // same controls work whether you are reading one pipe or the whole city
+    scene.fog.near = spherical.r * 0.35;
+    scene.fog.far = spherical.r * 4.0;
+    camera.near = Math.max(0.4, spherical.r * 0.002);
+    camera.far = spherical.r * 14;
+    camera.updateProjectionMatrix();
+    camera.position.set(
+      target.x + spherical.r * Math.sin(spherical.phi) * Math.sin(spherical.theta),
+      target.y + spherical.r * Math.cos(spherical.phi),
+      target.z + spherical.r * Math.sin(spherical.phi) * Math.cos(spherical.theta));
+    camera.lookAt(target);
+  }
+
+  function goTo(name) {
+    var v = VIEWS[name];
+    if (!v || v.w == null) return false;
+    // a view around a single short pipe would open too tight to read, so every
+    // framing gets a floor of a couple of streets
+    var w = name === "all" ? v.w : Math.max(v.w, 420);
+    target.set(v.x, 0, -v.y);
+    spherical.r = w * (name === "all" ? 1.15 : 1.35);
+    updateCamera();
+    Array.prototype.forEach.call(document.querySelectorAll("#views button"),
+      function (b) { b.setAttribute("aria-pressed", String(b.dataset.view === name)); });
+    return true;
+  }
+
+  var HOME_VIEW = (VIEWS.event && VIEWS.event.w) ? "event"
+                : (VIEWS.studied && VIEWS.studied.w) ? "studied" : "all";
+
+  renderer.domElement.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+
+  // hovering lifts a pipe so it is obvious what is under the cursor
+  var hovered = null;
+  renderer.domElement.addEventListener("pointermove", function (e) {
+    if (drag) return;
+    var rect = renderer.domElement.getBoundingClientRect();
+    var m = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1,
+                              -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    ray.setFromCamera(m, camera);
+    var hit = ray.intersectObjects(pipes, false)[0];
+    var obj = hit ? hit.object : null;
+    if (obj === hovered) return;
+    if (hovered) { hovered.material.emissive.setHex(0x000000); }
+    hovered = obj;
+    if (hovered) { hovered.material.emissive.setHex(0x2A4A52); }
+    renderer.domElement.style.cursor = hovered ? "pointer" : "default";
+  });
+  renderer.domElement.addEventListener("pointerdown", function (e) {
+    // Left button moves the map, right button turns and tilts it, which is
+    // what every map on the web does.
+    drag = { x: e.clientX, y: e.clientY, moved: 0,
+             pan: !(e.button === 1 || e.button === 2 || e.ctrlKey || e.shiftKey),
+             touch: e.pointerType === "touch" };
+    // Capturing a touch pointer would swallow the gesture the browser needs to
+    // scroll the page, so only the mouse is captured.
+    if (!drag.touch) renderer.domElement.setPointerCapture(e.pointerId);
+  });
+  renderer.domElement.addEventListener("pointermove", function (e) {
+    if (!drag) return;
+    var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
+    drag.moved += Math.abs(dx) + Math.abs(dy);
+    if (drag.pan) {
+      var s = spherical.r / 760;
+      target.x -= (dx * Math.cos(spherical.theta) - dy * Math.sin(spherical.theta)) * s;
+      target.z += (dx * Math.sin(spherical.theta) + dy * Math.cos(spherical.theta)) * s;
+    } else {
+      spherical.theta -= dx * 0.005;
+      spherical.phi -= dy * 0.005;
+    }
+    drag.x = e.clientX; drag.y = e.clientY;
+    updateCamera();
+  });
+  renderer.domElement.addEventListener("pointerup", function (e) {
+    if (drag && drag.moved < 5) pick(e);
+    drag = null;
+  });
+  renderer.domElement.addEventListener("pointercancel", function () { drag = null; });
+
+  // On the wide layout the canvas is only the middle column, so a plain wheel
+  // over it can zoom without trapping the page: the panels either side still
+  // scroll. On the stacked layout the canvas spans the width, so there the
+  // wheel is left to the page and zoom needs the modifier or the buttons.
+  function zoomBy(f) { spherical.r *= f; updateCamera(); }
+  var wide = window.matchMedia("(min-width: 1081px)");
+  renderer.domElement.addEventListener("wheel", function (e) {
+    if (!(wide.matches || e.ctrlKey || e.metaKey)) return;
+    e.preventDefault();
+    spherical.r *= Math.exp(e.deltaY * 0.0015);
+    updateCamera();
+  }, { passive: false });
+
+  // pinch to zoom
+  var pinch = null;
+  var live = {};
+  renderer.domElement.addEventListener("pointerdown", function (e) {
+    live[e.pointerId] = e;
+    var ids = Object.keys(live);
+    if (ids.length === 2) {
+      drag = null;
+      pinch = { d: gap(), r: spherical.r, c: mid() };
+    }
+  });
+  renderer.domElement.addEventListener("pointermove", function (e) {
+    if (!(e.pointerId in live)) return;
+    live[e.pointerId] = e;
+    if (pinch) {
+      var d = gap(), c = mid();
+      if (d > 0 && pinch.d > 0) spherical.r = pinch.r * (pinch.d / d);
+      if (c && pinch.c) {
+        var dx = c.x - pinch.c.x, dy = c.y - pinch.c.y, k = spherical.r / 760;
+        target.x -= (dx * Math.cos(spherical.theta) - dy * Math.sin(spherical.theta)) * k;
+        target.z += (dx * Math.sin(spherical.theta) + dy * Math.cos(spherical.theta)) * k;
+      }
+      pinch.c = c;
+      updateCamera();
+    }
+  });
+  ["pointerup", "pointercancel", "pointerleave"].forEach(function (ev) {
+    renderer.domElement.addEventListener(ev, function (e) {
+      delete live[e.pointerId];
+      if (Object.keys(live).length < 2) pinch = null;
+    });
+  });
+  function mid() {
+    var p = Object.keys(live).map(function (k) { return live[k]; });
+    if (p.length < 2) return null;
+    return { x: (p[0].clientX + p[1].clientX) / 2, y: (p[0].clientY + p[1].clientY) / 2 };
+  }
+  function gap() {
+    var p = Object.keys(live).map(function (k) { return live[k]; });
+    if (p.length < 2) return 0;
+    return Math.hypot(p[0].clientX - p[1].clientX, p[0].clientY - p[1].clientY);
+  }
+
+  window.addEventListener("keydown", function (e) {
+    if (e.target && /INPUT|TEXTAREA/.test(e.target.tagName)) return;
+    if (e.key === "+" || e.key === "=") { zoomBy(0.8); }
+    else if (e.key === "-" || e.key === "_") { zoomBy(1.25); }
+    else if (e.key.indexOf("Arrow") === 0) {
+      var k = spherical.r / 12;
+      var dx = e.key === "ArrowLeft" ? -k : e.key === "ArrowRight" ? k : 0;
+      var dy = e.key === "ArrowUp" ? -k : e.key === "ArrowDown" ? k : 0;
+      target.x += dx * Math.cos(spherical.theta) - dy * Math.sin(spherical.theta);
+      target.z += dx * Math.sin(spherical.theta) + dy * Math.cos(spherical.theta);
+      updateCamera();
+      e.preventDefault();
+    }
+  });
+
+  document.getElementById("zin").addEventListener("click", function () { zoomBy(0.78); });
+  document.getElementById("zout").addEventListener("click", function () { zoomBy(1.28); });
+  document.getElementById("zfit").addEventListener("click", function () {
+    spherical.theta = 0.0;
+    spherical.phi = PLAN_PHI;
+    goTo(HOME_VIEW);
+  });
+  document.getElementById("ztilt").addEventListener("click", function () {
+    spherical.phi = spherical.phi < (PLAN_PHI + TILT_PHI) / 2 ? TILT_PHI : PLAN_PHI;
+    updateCamera();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll("#views button"),
+    function (b) { b.addEventListener("click", function () { goTo(b.dataset.view); }); });
+
+
+  // -------------------------------------------------------------- picking
+  function pick(e) {
+    var rect = renderer.domElement.getBoundingClientRect();
+    var m = new THREE.Vector2(
+      ((e.clientX - rect.left) / rect.width) * 2 - 1,
+      -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    ray.setFromCamera(m, camera);
+    // the line threshold has to grow with distance or nothing outside the
+    // studied districts is ever clickable
+    ray.params.Line = { threshold: Math.max(2, spherical.r / 260) };
+    var targets = pipes.slice();
+    if (pipeGroup.userData.rest) targets.push(pipeGroup.userData.rest);
+    var hits = ray.intersectObjects(targets, false);
+    var box = document.getElementById("pick");
+    if (!hits.length) { box.classList.remove("on"); return; }
+    var hit = hits[0];
+    var l = hit.object.userData.link;
+    if (!l && hit.object.userData.rest && hit.index != null) {
+      l = restLinks[Math.floor(hit.index / 2)];
+    }
+    if (!l) { box.classList.remove("on"); return; }
+    document.getElementById("pick-id").textContent = l.id;
+    document.getElementById("pick-body").innerHTML = [
+      row("diameter", (l.d * 1000).toFixed(0) + " mm"),
+      row("length", l.len.toFixed(1) + " m"),
+      row("slope", (l.slope * 1000).toFixed(1) + " per mille"),
+      row("full-bore capacity", l.qfull.toFixed(3) + " m3/s"),
+      l.studied ? row("signature strength", l.energy.toFixed(1) + " sigma") : "",
+      l.studied ? row("resolution cell", l.detectable
+        ? l.cell_size + " pipe" + (l.cell_size === 1 ? "" : "s") : "not detectable") : "",
+      l.p > 0 ? row("posterior", (l.p * 100).toFixed(1) + "%") : "",
+      l.run_m != null ? row("hose run from chamber", l.run_m.toFixed(0) + " m") : "",
+      l.truth ? row("ground truth", "injected fault") : "",
+      l.studied ? "" : row("status", "outside the studied districts")
+    ].join("");
+    box.classList.add("on");
+  }
+
+  function row(k, v) {
+    return '<div class="kv"><span>' + k + '</span><span>' + v + "</span></div>";
+  }
+
+  // ------------------------------------------------------------ side panels
+  function fmt(v, d) { return v == null ? "n/a" : Number(v).toFixed(d == null ? 2 : d); }
+  function pct(v) { return v == null ? "n/a" : Math.round(v * 100) + "%"; }
+
+  document.getElementById("caseline").textContent =
+    S.case + "  \u00B7  " + S.districts.join(" + ") + " districts";
+
+  var E = S.episode || {};
+  var DIAG = (S.diagnosability || {});
+  var PLACE = (S.placement || {});
+
+  (function () {
+    var wet = DIAG.wet || {};
+    var steps = PLACE.steps || [];
+    var last = steps.length ? steps[steps.length - 1] : null;
+    document.getElementById("headline").innerHTML = [
+      tile("Pipes we could see a blockage in", COUNT.seen + " of " + (COUNT.seen + COUNT.blind),
+           (wet.detectable_length_pct != null ? wet.detectable_length_pct + "% of the pipe length assessed" : "")),
+      tile("Blind in dry weather", "all of them",
+           "with no rain running, a blockage shows up nowhere"),
+      tile("If three meters were added",
+           (last ? last.detectable : COUNT.seen) + " pipes",
+           (last ? "up from " + COUNT.seen + ", by putting them at "
+                 + steps.map(function (x) { return x.add_sensor_at; }).join(", ") : ""))
+    ].join("");
+  })();
+
+  function tile(k, v, sub) {
+    return '<div class="h"><div class="k">' + k + '</div><div class="v">' + v + '</div>'
+      + (sub ? '<div class="s">' + sub + '</div>' : '') + '</div>';
+  }
+
+  function row(k, v) {
+    return '<div class="kv"><span>' + k + '</span><span>' + v + "</span></div>";
+  }
+
+  (function () {
+    var n = S.network_summary || {};
+    document.getElementById("caseinfo").innerHTML = [
+      row("pipes in the city model", n.by_kind ? n.by_kind.CONDUIT : "-"),
+      row("manholes", n.nodes || "-"),
+      row("total pipe length", (n.total_length_km || 0) + " km"),
+      row("pipe sizes", n.diameter_range_mm
+        ? n.diameter_range_mm[0] + " to " + n.diameter_range_mm[1] + " mm" : "-"),
+      row("meters in the ground", S.nodes.filter(function (x) { return x.sensor; }).length),
+      row("pipes assessed here", COUNT.seen + COUNT.blind)
+    ].join("");
+  })();
+
+  (function () {
+    var wet = DIAG.wet || {}, dry = DIAG.dry || {};
+    var html = '<p class="note">A blockage only shows up if it changes the water '
+      + 'level at a meter by more than the model is already wrong by.</p>';
+    html += row("during a big storm", (wet.detectable_length_pct || 0) + "% of length");
+    html += '<div class="bar"><i style="width:' + (wet.detectable_length_pct || 0) + '%"></i></div>';
+    html += row("in dry weather", (dry.detectable_length_pct || 0) + "% of length");
+    html += row("pipes we cannot tell apart", (wet.largest_cell || "-") + " in the worst group");
+    document.getElementById("diag").innerHTML = html;
+  })();
+
+  (function () {
+    var l = S.localisation_summary || {};
+    var v = l.on_detectable_conduits || {}, b = l.on_blind_conduits || {};
+    var g = (S.gate_summary || {});
+    document.getElementById("locsum").innerHTML =
+      '<p class="note">Measured on blockages the system had never seen before.</p>'
+      + row("blockages tested", l.test_faults != null ? l.test_faults : "-")
+      + row("named the exact pipe", pct(v.top1_accuracy))
+      + row("right pipe was on the shortlist", pct(v.credible_set_coverage))
+      + row("typical shortlist", (v.median_credible_size != null ? v.median_credible_size : "-") + " pipes")
+      + row("stayed quiet when it should", b.n ? (b.n - (b.detected || 0)) + " of " + b.n : "-")
+      + row("false alarms on quiet data", g.no_fault ? g.no_fault.assert + " of " + g.no_fault.n : "-");
+  })();
+
+  (function () {
+    var p = PLACE;
+    var el = document.getElementById("place");
+    if (!p.current) { el.innerHTML = '<p class="note">not computed</p>'; return; }
+    var html = '<p class="note">Each one chosen for how much it adds to what the '
+      + 'whole set can see, from ' + (p.candidate_chambers || 0) + ' possible manholes.</p>';
+    html += row("today", p.current.detectable + " pipes covered");
+    (p.steps || []).forEach(function (st) {
+      html += row("add a meter at " + st.add_sensor_at, st.detectable + " pipes covered");
+    });
+    el.innerHTML = html;
+  })();
+
+  (function () {
+    var r = S.real_event || {};
+    var el = document.getElementById("realev");
+    if (!r.documented_conduit) { el.innerHTML = '<p class="note">not run</p>'; return; }
+    var s2 = r.summary || {};
+    var html = '<p class="note">The city\u2019s own records say one pipe was blocked '
+      + 'for five days in July 2020. We replayed that week.</p>';
+    html += row("meters that reacted", (s2.affected || {}).median_ratio != null
+      ? "moved " + s2.affected.median_ratio.toFixed(1) + " times more" : "-");
+    html += row("meters elsewhere", (s2["remote control"] || {}).median_ratio != null
+      ? "barely moved" : "-");
+    html += row("the real pipe ranked", r.documented_conduit_rank + " out of " + r.candidates_ranked);
+    html += '<p class="note">Detecting it was easy. Pinning the exact pipe was not, '
+      + 'because the model dates from 2012 and the event is from 2020.</p>';
+    el.innerHTML = html;
+  })();
+
+  (function () {
+    var g = E.localisation || {};
+    document.getElementById("event").innerHTML = [
+      '<p class="note">A blockage was put into one pipe on purpose during a real '
+      + 'storm, and nothing downstream was told where it was.</p>',
+      row("storm", E.window || "-"),
+      row("blocked pipe", E.truth || "-"),
+      row("how blocked", E.severity != null ? Math.round(E.severity * 100) + "% of the pipe closed" : "-"),
+      row("how loud the signal was", g.energy_sigma != null
+        ? g.energy_sigma + " times the noise" : "-"),
+      row("shortlist", (g.credible_set || []).length + " pipes"),
+      row("real pipe on the shortlist", g.truth_in_set ? "yes" : "no")
+    ].join("");
+  })();
+
+  (function () {
+    var g = E.gate || {};
+    var el = document.getElementById("gate");
+    if (!g.decision) { el.innerHTML = '<p class="note">no verdict</p>'; return; }
+    var say = { assert: "yes, act on it", insufficient: "not yet",
+                no_fault: "nothing to report" };
+    var html = '<p class="note">A blocked pipe is not the only thing that makes the '
+      + 'numbers look odd. A broken meter or a wrong rain gauge does too, so they '
+      + 'compete.</p>';
+    html += '<div class="verdict ' + g.decision + '"><b>' + (say[g.decision] || g.decision)
+      + "</b>" + (g.reason || "") + "</div>";
+    html += "<table>";
+    (g.hypotheses || []).slice(0, 5).forEach(function (h) {
+      var kind = { blockage: "blocked pipe", sensor: "faulty meter",
+                   rainfall: "wrong rainfall", calibration: "model needs tuning" };
+      html += "<tr><td>" + (kind[h.kind] || h.kind) + "</td><td>"
+        + fmt(h.similarity) + "</td></tr>";
+    });
+    html += "</table>";
+    html += '<p class="note">Higher is a better fit. The winner has to beat the '
+      + 'runner-up by a clear margin before anyone is sent out.</p>';
+    if ((g.requested_evidence || []).length) {
+      html += '<p class="note">It would ask for: ' + g.requested_evidence.join("; ") + "</p>";
+    }
+    el.innerHTML = html;
+  })();
+
+  (function () {
+    var p = E.plan, b = E.baseline_plan;
+    var el = document.getElementById("plan");
+    if (!p) { el.innerHTML = '<p class="note">no plan</p>'; return; }
+    var tool = { jet_truck: "jetting truck", cctv_crawler: "camera crawler",
+                 vacuum_truck: "vacuum truck", manual_rodding: "hand rodding" };
+    var html = '<p class="note">Which cover to open, and what one visit gets you.</p>';
+    html += [
+      row("open this manhole", p.chamber),
+      row("bring", tool[p.tool] || p.tool),
+      row("hose needed", p.hose_run_m + " m"),
+      row("covers", Math.round(p.covered_mass * 100) + "% of the shortlist"),
+      row("drive / set up / work", p.travel_min + " / " + p.setup_min + " / " + p.work_min + " min"),
+      row("total", p.total_min + " minutes")
+    ].join("");
+    if ((p.notes || []).length) html += '<p class="note">' + p.notes.join("; ") + "</p>";
+    if (b) {
+      html += '<p class="note">Going to the nearest cover instead would cover only '
+        + Math.round(b.covered_mass * 100) + "% and take " + b.total_min + " minutes.</p>";
+    }
+    el.innerHTML = html;
+  })();
+
+  (function () {
+    var sw = E.safety || {}, v = E.safety_entry_variant || {};
+    var el = document.getElementById("safety");
+    if (!sw.chamber) { el.innerHTML = '<p class="note">not evaluated</p>'; return; }
+    var html = '<p class="note">People die in sewers when water rises while they are '
+      + 'inside. The model already predicts how fast this chamber fills, so it can '
+      + 'say how long is safe.</p>';
+    html += '<div class="verdict ' + (sw.entry_allowed ? "assert" : "fail") + '"><b>'
+      + (sw.entry_allowed ? "safe window open" : "do not go in") + "</b>" + sw.note + "</div>";
+    html += row("manhole", sw.chamber)
+      + row("minutes of safe working", fmt(sw.minutes_available, 0))
+      + row("what ends it", sw.limiting)
+      + row("deepest water predicted", fmt(sw.peak_depth_m) + " m");
+    if (v.chamber) html += '<p class="note">If someone had to climb in: ' + v.note + "</p>";
+    el.innerHTML = html;
+  })();
+
+  (function () {
+    var V = E.verification || {};
+    var el = document.getElementById("verify");
+    var say = { pass: "fixed, confirmed", fail: "not fixed",
+                pending: "cannot tell yet", invalid: "cannot be attributed" };
+    var html = '<p class="note">Finishing the job is not proof. The check compares '
+      + 'what happened next against two simulations, one where the pipe was cleared '
+      + 'and one where it was not.</p>';
+    Object.keys(V).forEach(function (k) {
+      var w = V[k], ok = w.repair_succeeded || {}, bad = w.repair_failed || {};
+      html += '<p class="note" style="margin-top:12px">' + (w.note || k) + "</p>";
+      html += '<div class="verdict ' + ok.result + '"><b>if the work was done: '
+        + (say[ok.result] || ok.result) + "</b>" + ok.reason + "</div>";
+      html += '<div class="verdict ' + bad.result + '"><b>if it was not: '
+        + (say[bad.result] || bad.result) + "</b>" + bad.reason + "</div>";
+    });
+    el.innerHTML = html;
+  })();
+
+  // ------------------------------------------------------------------- tour
+  var TOUR = [
+    { mode: "coverage", view: "G71",
+      title: "1 of 5 \u00b7 what you are looking at",
+      text: "This is a real sewer under Odense, Denmark, drawn underground. Teal pipes "
+        + "are ones where a blockage would show up at the city's meters. Orange pipes "
+        + "are blind spots: a blockage there happens silently." },
+    { mode: "coverage", view: "studied",
+      title: "2 of 5 \u00b7 how little is covered",
+      text: "Pull back and the problem is obvious. Nine meters cover a small part of a "
+        + "51 km network. Most of it is orange. That is not a flaw in the software, it "
+        + "is what nine meters can do." },
+    { mode: "posterior", view: "event",
+      title: "3 of 5 \u00b7 finding a blockage",
+      text: "A blockage was placed in one pipe during a storm. The meters narrow it to "
+        + "a shortlist, shown in amber, with the real one in red. It rarely names one "
+        + "pipe, and pretending otherwise would be dishonest." },
+    { mode: "reach", view: "event",
+      title: "4 of 5 \u00b7 sending a crew",
+      text: "A crew opens one cover and pushes a hose down. Green is everything that "
+        + "hose reaches. The cover is chosen so a single visit covers as much of the "
+        + "shortlist as possible, not just the likeliest pipe." },
+    { mode: "coverage", view: "G80",
+      title: "5 of 5 \u00b7 the useful answer",
+      text: "The panel on the left names the three manholes where new meters would buy "
+        + "the most coverage. That is the recommendation a city can act on before "
+        + "trusting anything else here." }
+  ];
+  var tourAt = -1;
+  var tourEl = document.getElementById("tour");
+
+  function showTour() {
+    var t = TOUR[tourAt];
+    document.getElementById("tour-title").textContent = t.title;
+    document.getElementById("tour-text").textContent = t.text;
+    document.getElementById("tour-count").textContent =
+      tourAt === TOUR.length - 1 ? "" : "";
+    document.getElementById("tour-next").textContent =
+      tourAt === TOUR.length - 1 ? "Done" : "Next";
+    document.getElementById("tour-prev").disabled = tourAt <= 0;
+    setMode(t.mode);
+    goTo(t.view);
+  }
+  document.getElementById("tour-next").addEventListener("click", function () {
+    if (tourAt === TOUR.length - 1) { tourEl.classList.add("done"); return; }
+    tourAt += 1;
+    showTour();
+  });
+  document.getElementById("tour-prev").addEventListener("click", function () {
+    if (tourAt > 0) { tourAt -= 1; showTour(); }
+  });
+
+  // ------------------------------------------------------------------ modes
+  function setMode(mode) {
+    MODE = mode;
+    Array.prototype.forEach.call(document.querySelectorAll("#modes button"),
+      function (o) { o.setAttribute("aria-pressed", String(o.dataset.mode === mode)); });
+    paint();
+  }
+  Array.prototype.forEach.call(document.querySelectorAll("#modes button"), function (b) {
+    b.addEventListener("click", function () { setMode(b.dataset.mode); });
+  });
+
+  bind("t-roads", roadGroup); bind("t-chambers", chamberGroup);
+  bind("t-sensors", sensorGroup); bind("t-route", routeGroup);
+  function bind(id, group) {
+    var el = document.getElementById(id);
+    el.addEventListener("change", function () { group.visible = el.checked; });
+  }
+
+  // ------------------------------------------------------------------- loop
+  function resize() {
+    var w = stage.clientWidth || window.innerWidth;
+    var h = stage.clientHeight || Math.round(window.innerHeight * 0.6);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+  }
+  window.addEventListener("resize", resize);
+  resize();
+  updateCamera();
+  paint();
+  document.getElementById("loading").style.display = "none";
+
+  (function tick() {
+    requestAnimationFrame(tick);
+    renderer.render(scene, camera);
+  })();
+})();
+</script>
