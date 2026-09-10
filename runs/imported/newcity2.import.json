@@ -1,0 +1,113 @@
+{
+ "node_fields_matched": {
+  "id": "NodeName",
+  "ground": "GroundLeve",
+  "invert": "InvertLeve",
+  "type": "NodeTypeCo"
+ },
+ "node_fields_missing": [
+  "x",
+  "y"
+ ],
+ "link_fields_matched": {
+  "id": "MainPipeID",
+  "us_node": "UpstreamNo",
+  "ds_node": "Downstream",
+  "length": "PipeLength",
+  "diameter": "InternalDi",
+  "diameter2": "MainDimens",
+  "height": "InternalHe",
+  "us_invert": "UpstreamIn",
+  "ds_invert": "Downstre_1",
+  "shape": "CrossSecti",
+  "material": "MaterialCo"
+ },
+ "link_fields_missing": [],
+ "assumptions": [
+  "pipe diameter read as millimetres (median 191)",
+  "891 pipes carry no size in the source data. They are kept so the network stays connected, given the median size of the pipes they meet, and excluded from any conclusion about flow",
+  "9 short outlets were added where several pipes end at the same manhole, because a hydraulic outfall takes only one incoming pipe"
+ ],
+ "dropped": {
+  "nodes_without_id_or_position": 1,
+  "links_with_unmatched_ends": 34,
+  "links_with_zero_length": 0
+ },
+ "counts": {
+  "nodes": 3284,
+  "links": 1939,
+  "links_missing_levels": 0,
+  "ends_snapped_to_nearest_manhole": 0,
+  "separate_pieces": 1348,
+  "largest_pieces": [
+   432,
+   56,
+   35,
+   34,
+   31
+  ],
+  "kept_largest_piece": "432 of 3284 manholes, 434 of 1939 pipes",
+  "manholes_with_no_pipe": 109,
+  "outfalls": 42
+ },
+ "counts_size": {
+  "links_with_no_recorded_size": 891,
+  "share_of_links": "46%"
+ },
+ "findings": {
+  "implausibly_small_pipes": 5
+ },
+ "filters": [],
+ "surface": {
+  "catchments": 398,
+  "total_area_ha": 87.2,
+  "mean_area_ha": 0.2191,
+  "capped_at_radius": 34,
+  "max_radius_m": 35.0,
+  "impervious_pct": 35.0,
+  "width_factor": 1.5,
+  "assumed": [
+   "every manhole drains the ground nearer to it than to any other, out to 35 m",
+   "35% of every catchment is paved or roofed",
+   "overland flow width is 1.50 times the square root of the area",
+   "surface roughness, depression storage and infiltration are textbook urban values, not calibrated"
+  ],
+  "rain": "20.0 mm over 2.0 h, peak 67 mm/h (synthetic Chicago storm, peak at 40% of the duration)",
+  "rain_file": "newcity2_designstorm.dat",
+  "rain_is_measured": false
+ },
+ "crs": {
+  "source": "EPSG:4326",
+  "working": "EPSG:32632",
+  "reprojected": true,
+  "declared_by_nodes": "{\"type\": \"name\", \"properties\": {\"name\": \"urn:ogc:def:crs:EPSG::4326\"}}",
+  "declared_by_links": "{\"type\": \"name\", \"properties\": {\"name\": \"urn:ogc:def:crs:EPSG::4326\"}}"
+ },
+ "network": {
+  "nodes": 441,
+  "links": 443,
+  "by_kind": {
+   "JUNCTION": 399,
+   "OUTFALL": 42,
+   "CONDUIT": 443
+  },
+  "total_length_km": 17.18,
+  "diameter_range_mm": [
+   33,
+   2200
+  ],
+  "median_slope": 0.01504
+ },
+ "validation": {
+  "adverse_slope": 2,
+  "zero_slope": 8,
+  "invert_above_ground": 0,
+  "dangling_link": 0,
+  "no_outfall_path": 0,
+  "missing_geometry": 0,
+  "diameter_decreases_downstream": 34,
+  "duplicate_coordinates": 1,
+  "zero_length": 0,
+  "blocking": 0
+ }
+}

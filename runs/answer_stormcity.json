@@ -1,0 +1,201 @@
+{
+ "detected": true,
+ "headline": "Blockage detected at 8 sigma. It is in one of 2 pipes, most likely 10382, near total.",
+ "evidence": {
+  "energy_sigma": 7.7,
+  "threshold_sigma": 3.6
+ },
+ "severity": {
+  "estimate": 0.98,
+  "band": "near total",
+  "flow_area_left_pct": 2,
+  "basis": "the response is 1.50 times the size of a simulated 75% blockage in the same pipe",
+  "confidence": "low; severity is the weakest part of this answer"
+ },
+ "candidates": [
+  {
+   "conduit": "10382",
+   "from_manhole": "G72F070",
+   "to_manhole": "G72K060",
+   "length_m": 20.0,
+   "diameter_mm": 1500,
+   "from": {
+    "lat": 55.3371704,
+    "lon": 10.3137344
+   },
+   "to": {
+    "lat": 55.337073,
+    "lon": 10.314
+   },
+   "midpoint": {
+    "lat": 55.3371217,
+    "lon": 10.3138672
+   },
+   "depth_m": 3.17,
+   "probability": 0.511,
+   "similarity": 0.924
+  },
+  {
+   "conduit": "10286",
+   "from_manhole": "G72F080",
+   "to_manhole": "G72F070",
+   "length_m": 61.4,
+   "diameter_mm": 1500,
+   "from": {
+    "lat": 55.3373126,
+    "lon": 10.3127986
+   },
+   "to": {
+    "lat": 55.3371704,
+    "lon": 10.3137344
+   },
+   "midpoint": {
+    "lat": 55.3372415,
+    "lon": 10.3132665
+   },
+   "depth_m": 3.79,
+   "probability": 0.489,
+   "similarity": 0.921
+  }
+ ],
+ "access": {
+  "open_chamber": "G72F080",
+  "at": {
+   "lat": 55.3373126,
+   "lon": 10.3127986
+  },
+  "tool": "jet_truck",
+  "clears_candidates": [
+   "10286",
+   "10382"
+  ],
+  "probability_covered": 1.0,
+  "minutes": {
+   "travel": 1.0,
+   "setup": 23.2,
+   "work": 17.9,
+   "total": 42.1
+  },
+  "hose_run_m": 81.5,
+  "confined_space_entry": false,
+  "difficulties": [],
+  "route": [
+   [
+    10.321011,
+    55.336312
+   ],
+   [
+    10.321015,
+    55.33634
+   ],
+   [
+    10.320889,
+    55.336348
+   ],
+   [
+    10.319128,
+    55.336413
+   ],
+   [
+    10.318975,
+    55.336414
+   ],
+   [
+    10.318718,
+    55.336411
+   ],
+   [
+    10.318476,
+    55.336394
+   ],
+   [
+    10.318126,
+    55.336361
+   ],
+   [
+    10.317924,
+    55.336334
+   ],
+   [
+    10.317336,
+    55.336231
+   ],
+   [
+    10.316452,
+    55.335976
+   ],
+   [
+    10.31605,
+    55.335872
+   ],
+   [
+    10.315988,
+    55.335855
+   ],
+   [
+    10.315295,
+    55.33641
+   ],
+   [
+    10.315117,
+    55.33655
+   ],
+   [
+    10.315025,
+    55.336623
+   ],
+   [
+    10.314853,
+    55.336736
+   ],
+   [
+    10.31455,
+    55.336884
+   ],
+   [
+    10.314422,
+    55.336938
+   ],
+   [
+    10.314295,
+    55.336992
+   ],
+   [
+    10.314049,
+    55.337077
+   ],
+   [
+    10.314024,
+    55.337084
+   ],
+   [
+    10.31377,
+    55.337154
+   ],
+   [
+    10.313482,
+    55.337209
+   ],
+   [
+    10.313401,
+    55.337225
+   ],
+   [
+    10.313122,
+    55.337265
+   ],
+   [
+    10.312898,
+    55.337298
+   ]
+  ]
+ },
+ "caveats": [
+  "These 2 pipes cannot be told apart from the meters this city already has. Adding a meter between them would separate them; no amount of extra computation will."
+ ],
+ "ground_truth": {
+  "conduit": "10286",
+  "severity": 0.7,
+  "in_credible_set": true
+ }
+}
