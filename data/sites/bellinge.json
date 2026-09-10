@@ -1,0 +1,172 @@
+{
+ "name": "Bellinge",
+ "model": "../raw/swmm/7_SWMM/BellingeSWMM_v021_nopervious.inp",
+ "crs": "EPSG:25832",
+ "districts": [
+  "G71",
+  "G80"
+ ],
+ "regimes": {
+  "dry": {
+   "start_date": "08/18/2012",
+   "start_time": "12:00:00",
+   "report_date": "08/19/2012",
+   "report_time": "00:00:00",
+   "end_date": "08/19/2012",
+   "end_time": "12:00:00",
+   "note": "no rain recorded 17-21 Aug 2012; dry weather flow only"
+  },
+  "wet": {
+   "start_date": "06/28/2012",
+   "start_time": "12:00:00",
+   "report_date": "06/29/2012",
+   "report_time": "00:00:00",
+   "end_date": "06/29/2012",
+   "end_time": "12:00:00",
+   "note": "29 Jun 2012 event, 25.8 mm/day, 13 mm in the 06:00 hour"
+  },
+  "jul2020_pre": {
+   "start_date": "07/19/2020",
+   "start_time": "12:00:00",
+   "report_date": "07/20/2020",
+   "report_time": "00:00:00",
+   "end_date": "07/20/2020",
+   "end_time": "12:00:00",
+   "note": "20 Jul 2020 event, 4.0 mm; three days before the documented blockage"
+  },
+  "jul2020_blocked": {
+   "start_date": "07/25/2020",
+   "start_time": "12:00:00",
+   "report_date": "07/26/2020",
+   "report_time": "00:00:00",
+   "end_date": "07/26/2020",
+   "end_time": "12:00:00",
+   "note": "26 Jul 2020 event, 9.1 mm; inside the documented blockage 23-28 Jul"
+  }
+ },
+ "sensors": [
+  {
+   "name": "G71F04R",
+   "kind": "level",
+   "lat": 55.3325539,
+   "lon": 10.3240636,
+   "node": "G71F090",
+   "match_m": 0.0,
+   "zero": 17.019,
+   "zero_source": "model_invert",
+   "bias": -0.031,
+   "sigma": 0.109
+  },
+  {
+   "name": "G71F05R",
+   "kind": "level",
+   "lat": 55.334929,
+   "lon": 10.3169355,
+   "node": "G72K020",
+   "match_m": 2.6,
+   "zero": 18.31,
+   "zero_source": "model_invert",
+   "bias": 0.126,
+   "sigma": 0.063
+  },
+  {
+   "name": "G71F06R",
+   "kind": "level",
+   "lat": 55.3331397,
+   "lon": 10.325775,
+   "node": "G71F06R",
+   "match_m": 0.0,
+   "zero": 16.72,
+   "zero_source": "model_invert",
+   "bias": -0.032,
+   "sigma": 0.041
+  },
+  {
+   "name": "G71F68Y",
+   "kind": "level",
+   "lat": 55.3327774,
+   "lon": 10.3256327,
+   "node": "G71F68Y",
+   "match_m": 0.0,
+   "zero": 10.84,
+   "zero_source": "model_invert",
+   "bias": -0.145,
+   "sigma": 0.685,
+   "note": "twin and instrument disagree strongly; treat detections here with care"
+  },
+  {
+   "name": "G80F11B",
+   "kind": "level",
+   "lat": 55.3479392,
+   "lon": 10.2592699,
+   "node": "G80F11B",
+   "match_m": 0.0,
+   "zero": 34.86,
+   "zero_source": "model_invert",
+   "bias": -0.321,
+   "sigma": 0.279,
+   "note": "from gap-filled values"
+  },
+  {
+   "name": "G80F13P",
+   "kind": "level",
+   "lat": 55.3480393,
+   "lon": 10.259472,
+   "node": "G80F13P",
+   "match_m": 0.0,
+   "zero": 33.019,
+   "zero_source": "model_invert",
+   "bias": -0.147,
+   "sigma": 0.312
+  },
+  {
+   "name": "G80F66Y",
+   "kind": "level",
+   "lat": 55.3481095,
+   "lon": 10.2594854,
+   "node": "G80F66Y",
+   "match_m": 0.0,
+   "zero": 34.169,
+   "zero_source": "model_invert",
+   "bias": -0.797,
+   "sigma": 0.531,
+   "note": "twin and instrument disagree strongly; treat detections here with care"
+  },
+  {
+   "name": "G73F010",
+   "kind": "level",
+   "lat": 55.3373842,
+   "lon": 10.3075354,
+   "node": "G73F010",
+   "match_m": 0.0,
+   "zero": 22.589,
+   "zero_source": "model_invert",
+   "bias": -0.026,
+   "sigma": 0.018
+  },
+  {
+   "name": "G72F040",
+   "kind": "level",
+   "lat": 55.336401,
+   "lon": 10.3153064,
+   "node": "G72F040",
+   "match_m": 0.0,
+   "zero": 19.279,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "G71F68Yp1",
+   "kind": "flow",
+   "lat": 55.3327774,
+   "lon": 10.3256327,
+   "node": "G71F68Yp1",
+   "match_m": 0.0,
+   "zero": 0.0,
+   "zero_source": "unset",
+   "bias": 0.0,
+   "sigma": 0.026,
+   "note": "reads link G71F68Yp1 at manhole G71F68Y"
+  }
+ ],
+ "roads": "../raw/osm_roads.json"
+}
