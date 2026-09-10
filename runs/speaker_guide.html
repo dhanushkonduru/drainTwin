@@ -1,0 +1,459 @@
+<title>DrainTwin-X Speaker Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap">
+
+<style>
+:root {
+  --paper: #F1F4F3; --surface: #FBFCFC; --ink: #0E1618; --ink-2: #3A4A4D;
+  --ink-3: #67787B; --rule: #C9D4D3; --rule-soft: #DEE6E5;
+  --accent: #0C5460; --say: #14636F; --say-bg: rgba(12, 84, 96, 0.07);
+  --warn: #B4551F; --good: #2B6A46;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0F1719; --surface: #172023; --ink: #E4EDEC; --ink-2: #AEBEBE;
+    --ink-3: #7C8E90; --rule: #28363A; --rule-soft: #1D292D;
+    --accent: #4EB2C3; --say: #5CC7D8; --say-bg: rgba(92, 199, 216, 0.09);
+    --warn: #E0925C; --good: #6AB98B;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0F1719; --surface: #172023; --ink: #E4EDEC; --ink-2: #AEBEBE;
+  --ink-3: #7C8E90; --rule: #28363A; --rule-soft: #1D292D;
+  --accent: #4EB2C3; --say: #5CC7D8; --say-bg: rgba(92, 199, 216, 0.09);
+  --warn: #E0925C; --good: #6AB98B;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink);
+  font-family: "Source Serif 4", Georgia, serif; font-size: 17px; line-height: 1.62;
+  -webkit-font-smoothing: antialiased; }
+.wrap { max-width: 1060px; margin: 0 auto; padding: 0 24px 110px; }
+
+header.mast { border-bottom: 2px solid var(--ink); padding: 52px 0 18px; }
+.eyebrow { font-family: "IBM Plex Mono", monospace; font-size: 11px;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+h1 { font-family: "Archivo", sans-serif; font-weight: 700;
+  font-size: clamp(32px, 5vw, 54px); line-height: 1.04; letter-spacing: -0.025em;
+  margin: 12px 0 0; text-wrap: balance; }
+.stand { font-size: clamp(17px, 2vw, 20px); color: var(--ink-2); max-width: 42em;
+  margin: 15px 0 0; line-height: 1.5; }
+
+section { display: grid; grid-template-columns: 50px minmax(0, 1fr); gap: 0 22px;
+  padding-top: 50px; }
+.num { font-family: "IBM Plex Mono", monospace; font-size: 12px; font-weight: 600;
+  color: var(--accent); padding-top: 11px; }
+.col { min-width: 0; }
+h2 { font-family: "Archivo", sans-serif; font-weight: 600;
+  font-size: clamp(22px, 2.9vw, 29px); line-height: 1.15; letter-spacing: -0.018em;
+  margin: 0 0 12px; border-top: 1px solid var(--rule); padding-top: 11px;
+  text-wrap: balance; }
+h3 { font-family: "Archivo", sans-serif; font-weight: 600; font-size: 16px;
+  margin: 28px 0 6px; }
+p { margin: 0 0 13px; max-width: 66ch; }
+.col > ul, .col > ol { max-width: 66ch; padding-left: 1.1em; margin: 0 0 14px; }
+li { margin-bottom: 7px; }
+li::marker { color: var(--ink-3); }
+strong { font-weight: 600; }
+.lede { font-size: 19px; color: var(--ink-2); max-width: 60ch; }
+
+/* the line to actually speak */
+.say { border-left: 3px solid var(--say); background: var(--say-bg);
+  padding: 13px 17px; margin: 12px 0 20px; max-width: 66ch; }
+.say .tag { font-family: "IBM Plex Mono", monospace; font-size: 10px;
+  letter-spacing: 0.14em; text-transform: uppercase; color: var(--say);
+  display: block; margin-bottom: 5px; }
+.say p { margin: 0; font-size: 18px; line-height: 1.55; }
+.say p + p { margin-top: 9px; }
+
+.part { border: 1px solid var(--rule-soft); background: var(--surface);
+  padding: 16px 19px; margin: 0 0 14px; max-width: 68ch; }
+.part h4 { font-family: "Archivo", sans-serif; font-size: 15px; margin: 0 0 4px; }
+.part .where { font-family: "IBM Plex Mono", monospace; font-size: 10.5px;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent);
+  display: block; margin-bottom: 7px; }
+.part p { margin: 0 0 8px; font-size: 16px; color: var(--ink-2); }
+.part p:last-child { margin-bottom: 0; }
+.part b { color: var(--ink); }
+
+.tablebox { overflow-x: auto; margin: 18px 0 22px; border-top: 1px solid var(--ink);
+  border-bottom: 1px solid var(--rule); }
+table { border-collapse: collapse; width: 100%;
+  font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+  font-variant-numeric: tabular-nums; }
+th { text-align: left; font-size: 10.5px; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--ink-3); padding: 9px 16px 9px 0;
+  border-bottom: 1px solid var(--rule); white-space: nowrap; font-weight: 600; }
+td { padding: 8px 16px 8px 0; border-bottom: 1px solid var(--rule-soft);
+  color: var(--ink-2); vertical-align: top; }
+td:first-child { color: var(--ink); }
+tr:last-child td { border-bottom: none; }
+
+.qa { max-width: 68ch; }
+.qa dt { font-family: "Archivo", sans-serif; font-weight: 600; font-size: 16px;
+  margin-top: 20px; }
+.qa dd { margin: 5px 0 0; color: var(--ink-2); }
+
+pre { font-family: "IBM Plex Mono", monospace; font-size: 12.5px;
+  background: var(--surface); border: 1px solid var(--rule-soft);
+  padding: 13px 15px; overflow-x: auto; line-height: 1.6; }
+
+footer { margin-top: 60px; border-top: 2px solid var(--ink); padding-top: 14px;
+  font-family: "IBM Plex Mono", monospace; font-size: 11.5px; color: var(--ink-3);
+  display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+
+@media (max-width: 640px) {
+  body { font-size: 16px; }
+  section { grid-template-columns: 1fr; padding-top: 38px; }
+  .num { padding-top: 0; margin-bottom: 5px; }
+  .wrap { padding: 0 16px 70px; }
+}
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+</style>
+
+<div class="wrap">
+
+<header class="mast">
+  <div class="eyebrow">How to present it</div>
+  <h1>DrainTwin-X Speaker Guide</h1>
+  <p class="stand">What every part on screen is, what it does, and the sentence to say
+  about it. Written to be read once before you present and glanced at during.</p>
+</header>
+
+<section>
+  <div class="num">01</div>
+  <div class="col">
+    <h2>The one-sentence version</h2>
+    <p class="lede">If you only get one line, use this one.</p>
+    <div class="say">
+      <span class="tag">Say this</span>
+      <p>A city has thousands of sewer pipes underground and only a handful of
+      water-level meters. We built a system that works out which blockages those
+      few meters could actually catch, finds them when they happen, admits it
+      when it cannot be sure, and tells the crew which manhole to open.</p>
+    </div>
+    <p>If they want the hook rather than the description, use the second line
+    instead. It is the finding people remember.</p>
+    <div class="say">
+      <span class="tag">Or this</span>
+      <p>We tested a real Danish city. Nine meters cover fifty-one kilometres of
+      sewer. It turns out those meters can only see a blockage in about one pipe
+      in twenty. Nobody had ever measured that before, and it changes what a
+      city should spend money on.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="num">02</div>
+  <div class="col">
+    <h2>The three things you can show</h2>
+    <p>Know which one to open. They serve different people and mixing them up is
+    the fastest way to lose a room.</p>
+
+    <div class="part">
+      <span class="where">Screen one</span>
+      <h4>The live map</h4>
+      <p><b>Who it is for:</b> anyone. It is the demo.</p>
+      <p><b>What it does:</b> shows the real sewer under a real city, coloured by
+      whether a blockage there would be noticed, and walks through one blockage
+      from detection to crew to check.</p>
+      <p><b>How to open it:</b> press Start on the tour at the bottom and let the
+      five steps do the talking.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Screen two</span>
+      <h4>The coverage report</h4>
+      <p><b>Who it is for:</b> a water utility, a council, anyone with a budget.</p>
+      <p><b>What it does:</b> one printable document that says which of their pipes
+      their existing meters can cover, and names the three manholes where the
+      next meters should go.</p>
+      <p><b>Why it matters commercially:</b> it needs nothing from them except the
+      network file they already have. No sensors, no integration, no risk.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Screen three</span>
+      <h4>The results report</h4>
+      <p><b>Who it is for:</b> an examiner, a reviewer, an engineer who will
+      challenge you.</p>
+      <p><b>What it does:</b> every number, how it was measured, and a section
+      listing what is still weak. Open this one when someone doubts you.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="num">03</div>
+  <div class="col">
+    <h2>The map, panel by panel</h2>
+    <p>Left side is about the city as a whole. Right side follows one blockage
+    from start to finish. Take them in that order.</p>
+
+    <h3>The colours, first and always</h3>
+    <p>Everything else depends on people understanding two colours.</p>
+    <div class="say">
+      <span class="tag">Say this</span>
+      <p>Teal means: if a blockage happened in this pipe, the city's meters would
+      notice. Orange means: it would happen and nobody would know. Faint grey is
+      the rest of the network we have not assessed yet.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Top left</span>
+      <h4>In one look</h4>
+      <p><b>What it is:</b> three numbers, the whole story.</p>
+      <p><b>What it says:</b> nine pipes out of a hundred and seventy can be seen
+      today. In dry weather, none of them. Three more meters would take it to
+      twenty-one.</p>
+      <p><b>Why it is honest:</b> a demo that only shows successes is a
+      salesman's demo. This one leads with the limit.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Left, middle</span>
+      <h4>How much is covered</h4>
+      <p><b>What it does:</b> turns the colours into a percentage of pipe length,
+      for a storm and for dry weather.</p>
+      <p><b>How it does it:</b> a blockage was simulated in every pipe, one at a
+      time, and we asked whether the change at the meters would be bigger than
+      the amount the model is normally wrong by.</p>
+      <p><b>The line that lands:</b> in dry weather nothing is visible at all,
+      because with so little water moving a blocked pipe still passes what
+      little there is.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Left, middle</span>
+      <h4>How well it finds things</h4>
+      <p><b>What it does:</b> the score card. It names the exact pipe about a
+      third of the time, and the right pipe is on its shortlist about four times
+      in five.</p>
+      <p><b>How it was measured:</b> on blockages the system had never seen, at
+      strengths it was never trained on.</p>
+      <p><b>Do not skip the last two rows.</b> Blind blockages it stayed quiet
+      about, and false alarms on quiet data, which is zero out of forty.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Left, lower</span>
+      <h4>Where the next meter should go</h4>
+      <p><b>What it does:</b> names three specific manholes.</p>
+      <p><b>How it does it:</b> it tries every one of a hundred and seventy-seven
+      possible manholes, picks the one that adds the most coverage, then repeats.</p>
+      <p><b>Why a customer cares:</b> this is the part they can act on tomorrow,
+      before trusting anything else in the system.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Left, bottom</span>
+      <h4>Tested on a real blockage</h4>
+      <p><b>What it is:</b> the proof it is not just simulation.</p>
+      <p><b>What happened:</b> the city's own records say one pipe was blocked for
+      five days in July 2020. We replayed that week. The meters near it moved
+      several times more than usual, the meters elsewhere did not move at all.</p>
+      <p><b>Say the weakness out loud:</b> detecting it was easy, but it ranked
+      the true pipe fifth out of a hundred and seventy, because the model is from
+      2012 and the blockage is from 2020.</p>
+    </div>
+
+    <h3>The right side, one blockage end to end</h3>
+
+    <div class="part">
+      <span class="where">Right, top</span>
+      <h4>The worked example</h4>
+      <p><b>What it is:</b> we blocked one pipe on purpose during a real storm and
+      told the rest of the system nothing.</p>
+      <p><b>What to point at:</b> the signal came out twelve times louder than the
+      noise, and the shortlist was two pipes with the real one on it.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Right</span>
+      <h4>Is the evidence good enough?</h4>
+      <p><b>What it does:</b> this is the part that makes the project different, so
+      slow down here.</p>
+      <p><b>How it does it:</b> a blocked pipe is not the only thing that makes the
+      numbers look strange. A broken meter does. A rain gauge reading wrong does.
+      A model that needs tuning does. All four compete, and the blocked pipe has
+      to win by a clear margin before anyone is sent out.</p>
+    </div>
+    <div class="say">
+      <span class="tag">Say this</span>
+      <p>Most systems always give you an answer. Ours is allowed to say the
+      evidence is not good enough yet, and to name what would settle it. On
+      ninety-seven cases that were not blockages, it never once cried wolf.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Right</span>
+      <h4>Sending a crew</h4>
+      <p><b>What it does:</b> names the manhole to open, the truck to bring, how
+      much hose is needed, and how long the whole visit takes.</p>
+      <p><b>How it does it:</b> a hose can only go so far and only through pipes
+      wide enough for it, so most nearby covers are useless. It picks the cover
+      that reaches the most of the shortlist per hour spent.</p>
+      <p><b>The comparison to make:</b> going to the nearest cover instead would
+      cover half as much. Across all our tests it doubled the chance the trip
+      actually reached the blocked pipe.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Right</span>
+      <h4>Is it safe to go in?</h4>
+      <p><b>What it does:</b> gives the crew a time window for entering the
+      chamber, and withdraws it when rain is coming.</p>
+      <p><b>How it does it:</b> the model already predicts how fast that chamber
+      fills, so it can say how many minutes are safe and what ends the window.</p>
+      <p><b>Why to mention it:</b> people die in sewers when water rises while
+      they are inside. No competing product does this.</p>
+    </div>
+
+    <div class="part">
+      <span class="where">Right, bottom</span>
+      <h4>Did the fix work?</h4>
+      <p><b>What it does:</b> checks the repair instead of trusting it.</p>
+      <p><b>How it does it:</b> it runs two simulations, one where the pipe was
+      cleared and one where it was not, and sees which the real readings match.</p>
+      <p><b>The clever bit:</b> in dry weather it answers "cannot tell yet",
+      because with no rain the two look identical. It waits for a storm rather
+      than guessing.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="num">04</div>
+  <div class="col">
+    <h2>How the engine works, in seven steps</h2>
+    <p>If someone asks how it actually works, this is the whole thing. Do not
+    rush it, and do not add jargon.</p>
+    <div class="tablebox">
+      <table>
+        <thead><tr><th>Step</th><th>In plain words</th></tr></thead>
+        <tbody>
+          <tr><td>1. Build the twin</td><td>Read the city's pipe records and build a working copy of the sewer that can calculate how water moves through it</td></tr>
+          <tr><td>2. Learn the fingerprints</td><td>Block every pipe one at a time in the copy and record what each one does to the meters. Three hundred and forty-two simulations</td></tr>
+          <tr><td>3. Compare</td><td>Every few minutes, subtract what the meters actually read from what the copy expected</td></tr>
+          <tr><td>4. Scale it</td><td>Divide that difference by how wrong the model normally is at that meter, measured against real records rather than assumed</td></tr>
+          <tr><td>5. Match the shape</td><td>Water backs up above a blockage and runs short below it. Compare that shape against the fingerprint library</td></tr>
+          <tr><td>6. Argue with itself</td><td>Make the blockage beat a broken meter, a wrong rain gauge and a model that needs tuning before saying anything</td></tr>
+          <tr><td>7. Plan and check</td><td>Choose the manhole, give the crew a safe window, then verify the repair against a simulation of it not having worked</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="say">
+      <span class="tag">The analogy that works</span>
+      <p>It is closer to a doctor than a smoke alarm. A smoke alarm just goes off.
+      A doctor looks at several readings, considers what else could explain them,
+      says how confident they are, orders another test when they are not sure,
+      and checks afterwards that the treatment worked.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="num">05</div>
+  <div class="col">
+    <h2>Questions you will be asked</h2>
+    <p>Answer the hard ones directly. Every one of these has a good honest answer,
+    and hedging is what loses credibility.</p>
+    <dl class="qa">
+      <dt>Why is most of the map orange? Isn't that a failure?</dt>
+      <dd>It is the finding, not a failure. Nine meters cannot watch fifty-one
+      kilometres of pipe. Any system with those meters faces the same limit, ours
+      just measures it instead of hiding it. That measurement is what tells the
+      city where to spend.</dd>
+
+      <dt>Why not just fit sensors everywhere?</dt>
+      <dd>Cost, and diminishing returns. Our placement analysis shows the first
+      three meters more than double what can be seen. The tenth adds far less.
+      We can tell them where the value stops.</dd>
+
+      <dt>Has it worked on a real blockage?</dt>
+      <dd>Yes, and partly. On the one documented real blockage in the dataset it
+      detected the problem loudly and cleanly, and the meters that reacted were
+      exactly the ones the city's records say were affected. It ranked the true
+      pipe fifth out of a hundred and seventy, which is not good enough to
+      dispatch on. The cause is that the model is eight years older than the
+      event, and recalibrating it is the next piece of work.</dd>
+
+      <dt>It only commits to an answer four times out of nineteen. Is that useful?</dt>
+      <dd>That is a dial, not a limit. It is currently set to never send a crew
+      on weak evidence. A city that would rather over-investigate can move it.
+      The point is that the setting is theirs to choose and it is written down.</dd>
+
+      <dt>Can you run this on our city?</dt>
+      <dd>Yes, if you have a manhole layer and a pipe layer with the levels in
+      them. The importer reads shapefiles and GeoJSON, works out the field names
+      itself, and builds the model. We tested it on a real utility export of
+      eleven thousand manholes.</dd>
+
+      <dt>What is genuinely new here?</dt>
+      <dd>Three things. Measuring what a city's existing meters can and cannot
+      resolve, which nobody publishes. Letting the system refuse to answer and
+      say what would settle it. And planning the crew's visit as part of the
+      diagnosis rather than after it, so one trip covers the whole shortlist.</dd>
+
+      <dt>Is this AI?</dt>
+      <dd>Partly, and deliberately not in the important place. The physics does
+      the predicting, and the matching and decision rules are all inspectable.
+      Nothing sends a crew out because a model felt confident.</dd>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <div class="num">06</div>
+  <div class="col">
+    <h2>Running it yourself</h2>
+    <p>The three screens are already built. To regenerate everything from the
+    simulations, in order:</p>
+<pre>./.venv/bin/python scripts/evaluate.py          # all the numbers
+./.venv/bin/python scripts/episode.py          # the worked blockage
+./.venv/bin/python scripts/export_scene.py     # the map data
+./.venv/bin/python scripts/build_viewer.py     # the map
+./.venv/bin/python scripts/coverage_report.py  # the customer report
+./.venv/bin/python tests/test_gis.py           # the importer checks</pre>
+    <p>To build a model for a different city from its GIS:</p>
+<pre>./.venv/bin/python scripts/import_gis.py \
+    --nodes Manholes.shp --links Links.shp \
+    --out runs/imported/city.inp</pre>
+    <p>One thing to say before anyone asks: a coverage report for a new city
+    needs its fault library simulated first, which is hours of computing per
+    district. The import takes minutes, the assessment does not.</p>
+  </div>
+</section>
+
+<section>
+  <div class="num">07</div>
+  <div class="col">
+    <h2>Five minutes, in order</h2>
+    <ol>
+      <li><strong>Open the map and press Start.</strong> Let the tour carry the
+      first two minutes. It explains the colours and pulls back to show how
+      little of the network is covered.</li>
+      <li><strong>Stop on step three.</strong> This is where the blockage is found.
+      Point at the shortlist and say the system does not pretend to name one
+      pipe.</li>
+      <li><strong>Move to the right-hand panel.</strong> Walk down it: the evidence
+      argued with itself, then the crew was sent, then the entry window, then the
+      repair was checked.</li>
+      <li><strong>Switch to the coverage report.</strong> Say this is what a city
+      gets for free, and read the three recommended manholes aloud.</li>
+      <li><strong>Finish on the honest slide.</strong> Say what does not work yet:
+      the real 2020 blockage was detected but mislocated, and recalibrating the
+      model is next. Ending on the limitation is what makes the rest
+      believable.</li>
+    </ol>
+  </div>
+</section>
+
+<footer>
+  <span>DrainTwin-X &middot; speaker guide</span>
+  <span>case study: Bellinge, Odense (DK)</span>
+</footer>
+
+</div>
