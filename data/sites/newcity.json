@@ -1,0 +1,100 @@
+{
+ "name": "NewCity",
+ "model": "../../runs/imported/from_degrees.inp",
+ "crs": "EPSG:32632",
+ "districts": [],
+ "regimes": {
+  "dry": {
+   "start_date": "01/01/2024",
+   "start_time": "00:00:00",
+   "report_date": "01/01/2024",
+   "report_time": "06:00:00",
+   "end_date": "01/01/2024",
+   "end_time": "18:00:00",
+   "note": "dry weather flow only; this model came from GIS and has no rain series"
+  }
+ },
+ "sensors": [
+  {
+   "name": "MET-01",
+   "kind": "level",
+   "lat": 55.3325227,
+   "lon": 10.3209779,
+   "node": "G71F140",
+   "match_m": 0.8,
+   "zero": 17.529,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "MET-02",
+   "kind": "level",
+   "lat": 55.3349862,
+   "lon": 10.3180102,
+   "node": "G72F670",
+   "match_m": 1.6,
+   "zero": 19.529,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "MET-03",
+   "kind": "level",
+   "lat": 55.3336787,
+   "lon": 10.3255386,
+   "node": "G71F300",
+   "match_m": 2.0,
+   "zero": 17.339,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "MET-04",
+   "kind": "level",
+   "lat": 55.3373148,
+   "lon": 10.312812,
+   "node": "G72F080",
+   "match_m": 0.9,
+   "zero": 20.139,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "MET-05",
+   "kind": "level",
+   "lat": 55.3403055,
+   "lon": 10.3269379,
+   "node": "G70R060",
+   "match_m": 0.5,
+   "zero": 18.019,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "MET-06",
+   "kind": "level",
+   "lat": 55.3320876,
+   "lon": 10.3279952,
+   "node": "G71F12P",
+   "match_m": 1.1,
+   "zero": 10.819,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "MET-07",
+   "kind": "level",
+   "lat": 55.3388294,
+   "lon": 10.3261274,
+   "node": "G70S270",
+   "match_m": 1.7,
+   "zero": 16.649,
+   "zero_source": "model_invert"
+  },
+  {
+   "name": "MET-08",
+   "kind": "level",
+   "lat": 55.3391967,
+   "lon": 10.3263757,
+   "node": "G70R271",
+   "match_m": 1.1,
+   "zero": 17.559,
+   "zero_source": "model_invert"
+  }
+ ],
+ "roads": "../roads/newcity.json"
+}

@@ -1,0 +1,19 @@
+{
+ "detected": false,
+ "headline": "Nothing to report. The instruments differ from the twin by 3.4 sigma, under the 3.8 sigma needed to separate a blockage from ordinary model error.",
+ "evidence": {
+  "energy_sigma": 3.4,
+  "threshold_sigma": 3.8
+ },
+ "severity": {},
+ "candidates": [],
+ "access": null,
+ "caveats": [
+  "A quiet reading is not proof the network is clear. Pipes with no sensor downstream produce no signature at all."
+ ],
+ "ground_truth": {
+  "conduit": "10297",
+  "severity": 0.8,
+  "in_credible_set": false
+ }
+}
