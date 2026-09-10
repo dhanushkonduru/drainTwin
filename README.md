@@ -1,0 +1,287 @@
+# DrainTwin-X
+
+An evidence-gated drainage digital twin, built on the Bellinge open urban
+drainage case study (Odense, Denmark).
+
+The system reads a real SWMM network, decides whether the sensors can see a
+blockage at all, localises it to a set of conduits when they can, refuses when
+the evidence does not separate a blockage from a wrong rain gauge or a drifting
+instrument, plans the fastest safe way for a crew to physically reach the
+candidates, and verifies afterwards against a counterfactual simulation.
+
+## Why it is arranged this way
+
+Three things distinguish it from a detector.
+
+**Access is planned with the diagnosis, not after it.** A fault lives in the
+hydraulic graph and a crew moves in the street graph; the two touch only at
+manholes, and a tool can only reach a conduit if hose length, the narrowest
+pipe on the path and the bend count allow it. When the evidence names a set of
+pipes, the planner picks the chamber that covers the most posterior probability
+per hour, so one trip both clears the likely fault and eliminates the rest.
+
+**Uncertainty is measured, not assumed.** Channel sigma is the spread of
+twin-minus-observation at each real structure over a storm three days before a
+documented blockage. It is an order of magnitude larger than an instrument
+accuracy, and using it changes the answer completely.
+
+**The system is allowed to be silent.** Most conduits produce no signature the
+existing instruments can distinguish from twin error. Saying so is the correct
+output, and the blind-spot map says exactly where.
+
+## Layout
+
+```
+draintwin/          the library
+  inp.py            round-trippable SWMM .inp reader and writer
+  network.py        graph, derived hydraulics, structural validation
+  runner.py         SWMM execution and series extraction
+  faults.py         blockage, sensor and calibration fault injection
+  library.py        parallel simulation of the signature library
+  localize.py       residuals, descriptors, signature matching, credible sets
+  diagnosability.py resolution cells, blind spots, sensor placement
+  access.py         dual-graph access planning over OSM streets
+  gis.py            shapefile and GeoJSON import, field matching, SWMM writer
+  catchments.py     the surface a GIS export does not contain, from manhole spacing
+  rain.py           measured gauge records, and synthetic design storms
+  geo.py            coordinate systems: degrees at the edges, metres in the middle
+  site.py           one city as data, replacing the hard-coded case-study constants
+  sensors.py        matching instruments to manholes, and calibrating their datums
+  observations.py   reading recorded measurements onto the twin's clock
+  report.py         a detection as a crew needs it, with latitude and longitude
+  safety.py         twin-predicted confined-space entry window
+  gate.py           the evidence gate and competing hypotheses
+  verify.py         counterfactual verification with negative controls
+  config.py         case-study constants, channels, regimes, measured sigma
+
+scripts/
+  site_new.py             build a site from GIS layers plus a sensor list
+  site_calibrate.py       measure the twin's bias and spread at each instrument
+  detect.py               is anything blocked, where, how badly, how to reach it
+  export_map.py           the network and an answer on a real basemap
+  serve.py                gather the four screens and serve them on localhost
+  import_gis.py           build a model from a utility GIS export
+  fetch_roads.py          download the OSM street graph
+  extract_observations.py pull date windows from the sensor archive
+  real_event.py           twin against the documented July 2020 blockage
+  build_library.py        blockage signatures, one run per conduit per regime
+  build_eval.py           competing explanations and random held-out faults
+  build_stratified.py     held-out faults on the detectable conduits
+  build_placement.py      the same blockages recorded at every chamber
+  evaluate.py             the whole evaluation, writes runs/results.json
+  coverage_report.py      client-facing coverage report, standalone HTML
+  episode.py              one event end to end, writes runs/episode.json
+  export_scene.py         scene payload for the 3D viewer
+  build_viewer.py         inject the scene into the viewer page
+
+viewer/             three.js viewer, plus the Leaflet map template
+data/sites/         one JSON file per city
+data/roads/         the street graph each site fetched
+runs/               simulation outputs and results
+data/               downloaded case-study data
+```
+
+## Looking at it
+
+```bash
+./.venv/bin/python scripts/serve.py
+```
+
+Gathers whatever has been built into `site/`, writes an index page linking the
+map, the coverage report, the results and the speaker guide, serves it on
+<http://127.0.0.1:8000> and opens a browser. `--port` moves it, `--build-only`
+writes `site/` without serving so it can be hosted anywhere, and a page that has
+not been built yet is listed with the command that builds it.
+
+## Running it on another city
+
+The system reads a hydraulic model, but most utilities have GIS and a sensor
+list. Point it at both and it builds the rest.
+
+```bash
+./.venv/bin/python scripts/site_new.py --name Odense \
+    --nodes Manholes.shp --links Links.shp \
+    --sensors sensors.csv --join-field ObjectID --dwf 0.00002 \
+    --out data/sites/odense.json
+```
+
+`sensors.csv` needs a name, a latitude and a longitude per instrument, and a
+type if it is not a level gauge. Column names are matched loosely, so
+`Station`, `Latitude`, `Longitude`, `Measurement` works and so does
+`id, lat, lon, kind`. Semicolon files and comma decimals are read as they come.
+
+Four things happen that would otherwise be typed in by hand.
+
+**The surface is invented, because GIS does not contain it.** This is the part
+that decides whether the whole exercise works. An asset database holds pipes and
+manholes; a twin also needs the ground above them, or the pipes only ever carry
+dry-weather sewage, nothing fills, and a blockage moves no water level anywhere
+a meter can see. That is measured, not asserted:
+
+| | strongest blockage signature | pipes ever detectable |
+|---|---|---|
+| GIS import, no surface | 0.2 | 0 of 60 |
+| real hydraulic model, storm | 12.8 | 8 of 88 |
+
+against a detection threshold near 4 in both. So every manhole is given the
+ground closer to it than to any other manhole, capped at the distance runoff
+plausibly travels to an inlet. That is a Voronoi tessellation with a radius cap,
+which is what a drainage engineer does by hand with no survey.
+
+The radius is the only parameter that materially matters, and it is not a
+guess. Bellinge publishes both an asset database and a surveyed catchment map,
+so it can be swept against a known answer:
+
+| radius | 25 m | 30 m | 35 m | 40 m | 55 m |
+|---|---|---|---|---|---|
+| share of the surveyed 270.5 ha | 0.66 | 0.84 | **1.01** | 1.14 | 1.45 |
+
+Hence the 35 m default. One town is one town, so where a utility knows its own
+connected area, `--connected-area-ha` solves for the radius by bisection
+instead. Everything the delineation assumes is printed and written into the
+import report.
+
+Rain comes either from the utility's own gauge with `--rain`, which operational
+use requires because matching a real observation only means anything if the twin
+saw the same storm, or from a synthetic Chicago design storm of a stated depth
+and duration. The synthetic one is honest for asking whether a blockage could
+ever be seen here and dishonest for anything compared against a measurement,
+and it says so on the way past.
+
+
+
+**The coordinate system is read, not assumed.** A shapefile states it in its
+`.prj`, GeoJSON in its header. Where a layer says nothing and the numbers are
+plainly degrees, degrees are assumed; where they are plainly a projected grid
+and nothing says which one, the import stops and asks, because guessing wrong
+there is not recoverable. Whatever is settled on is projected into a metre grid
+and stamped into the model, since SWMM has no field for it. Metres are not a
+preference: every length, slope and hose reach downstream is a distance, and a
+degree of longitude is 111 km at the equator and 64 km in Denmark.
+
+**Instruments are matched to manholes by position.** A utility knows an
+instrument by a tag and a location. The model knows a manhole by whatever a
+modeller called it, and the two names are routinely different. Matching is by
+distance and is then checked: an instrument that lands 3 km from the nearest
+manhole is reported as unmatched rather than quietly attached to the wrong
+chamber.
+
+**Datums are seeded from the model and then measured.** A level instrument
+reports depth above some local reference and the twin reports depth above the
+modelled invert. The invert is used as a first guess, good to within about a
+tenth of a metre, and calibration replaces it with a measured figure.
+
+Then fetch streets, and calibrate against a period the utility believes was
+healthy:
+
+```bash
+./.venv/bin/python scripts/fetch_roads.py --site data/sites/odense.json
+./.venv/bin/python scripts/site_calibrate.py --site data/sites/odense.json \
+    --window quiet_week --observations data/observations/quiet_week
+```
+
+Both write back into the site file, so a site is the only thing anything
+downstream needs to be handed.
+
+Calibration writes two numbers per channel into the site file. The bias is the
+twin's standing disagreement with the instrument, and it is recorded rather
+than absorbed into the datum, because folding it in would centre the residuals
+just as well and would also erase the evidence that the model is half a metre
+out at a particular structure. The spread is what remains once the bias is
+gone, and every detection threshold is expressed in multiples of it.
+
+Build the signature library for that site, and then ask it questions:
+
+```bash
+./.venv/bin/python scripts/build_library.py --site data/sites/odense.json --workers 8
+./.venv/bin/python scripts/detect.py --site data/sites/odense.json --regime storm \
+    --observations data/observations/2024-03-11 --out runs/answer.json
+./.venv/bin/python scripts/export_map.py --site data/sites/odense.json \
+    --answer runs/answer.json
+```
+
+`detect.py` also takes `--simulate <conduit> --severity 0.7` instead of
+observations, which injects a blockage and hides it from everything downstream.
+That is how the thing is tested when no fault happens to be running.
+
+### What the importer decides for you
+
+Field names are matched automatically against a table of common utility naming
+in three passes, exact then prefix then substring, with short ambiguous aliases
+restricted to exact matches. Whatever it could not match is printed, and
+`--map` takes a JSON file naming the fields by hand. Diameters are read as
+millimetres or metres depending on the values. Pipes drawn backwards are turned
+to run downhill, because a GIS layer is digitised in survey order as often as in
+flow order. Pipes with no recorded size are kept so the network stays connected,
+given the median size of the pipes they meet, and flagged in the model so they
+can be excluded from any hydraulic claim. Where several pipes end at one manhole
+a short outlet is added, because a hydraulic outfall takes only one incoming
+pipe. Every one of those decisions is written to a `.import.json` report beside
+the model.
+
+`--drop-decommissioned`, `--node-where` and `--link-where` filter records before
+import. `--keep-fragments` keeps disconnected pieces instead of the largest.
+
+### What it will refuse to do
+
+A site with fewer than three usable channels is written but will not localise,
+and says so. Localisation compares the direction of a response across channels,
+and with fewer than three there is no direction, only a magnitude, so every
+candidate pipe looks identical. Instruments that match no manhole, sit too far
+from one, or have no datum are listed as problems on the site rather than
+silently dropped.
+
+## Reproducing
+
+The case study is itself a site, at `data/sites/bellinge.json`, so the general
+path above is what the numbers below were produced with. Its sensor list is
+nine water-level instruments and one pump flow, given as latitude and longitude;
+matching reproduces the mapping that was previously typed in from a PDF,
+including the two instruments whose tag differs from the model node they read
+(`G71F04R` reads `G71F090`, `G71F05R` reads `G72K020`), and calibration
+reproduces the measured spreads in `config.py` to three decimals.
+
+```bash
+python3 -m venv .venv && ./.venv/bin/pip install pyswmm numpy pandas scipy networkx scikit-learn pyproj
+./.venv/bin/python tests/test_geo.py
+./.venv/bin/python tests/test_gis.py
+./.venv/bin/python tests/test_surface.py
+node tests/test_map_template.js
+./.venv/bin/python scripts/fetch_roads.py
+./.venv/bin/python scripts/build_library.py --workers 8
+./.venv/bin/python scripts/build_eval.py --workers 8
+./.venv/bin/python scripts/build_stratified.py --workers 8
+./.venv/bin/python scripts/build_placement.py --workers 8
+./.venv/bin/python scripts/evaluate.py
+./.venv/bin/python scripts/episode.py
+./.venv/bin/python scripts/export_scene.py && ./.venv/bin/python scripts/build_viewer.py
+./.venv/bin/python scripts/coverage_report.py
+```
+
+The case-study data is not in this repository. `data/raw` is populated from the
+Bellinge collection at <https://doi.org/10.11583/DTU.c.5029124>: the SWMM model
+and rain series, the asset database, and the cleaned sensor archive. Street
+geometry comes from OpenStreetMap through the Overpass API.
+
+On macOS, `pip`-installed SWMM binaries may arrive with an invalid ad-hoc
+signature and be killed on import. Re-sign them once:
+
+```bash
+codesign --force -s - .venv/lib/python3*/site-packages/swmm/toolkit/*.dylib
+```
+
+## Modelling choices worth knowing
+
+A blockage is injected by scaling the conduit cross-section so the flow area
+falls by exactly the blockage fraction, plus a Borda-Carnot expansion loss for
+the constriction. It is applied to the whole conduit because SWMM conduits are
+prismatic, which overstates storage loss on long reaches.
+
+Signatures are held at one severity and unit-normalised, so direction locates
+the fault and magnitude scales with severity. They are indexed by hydraulic
+regime, because a blockage in dry weather is not the same vector as the same
+blockage during a storm.
+
+Model error is treated as white noise at the measured per-channel spread. Real
+twin error is autocorrelated, so this is optimistic in a way the numbers do not
+capture.
