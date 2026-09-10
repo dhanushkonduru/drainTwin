@@ -1,0 +1,238 @@
+{
+ "detected": true,
+ "headline": "Blockage detected at 16 sigma. It is in one of 2 pipes, most likely G71F265_G71F070_l2, near total.",
+ "evidence": {
+  "energy_sigma": 15.8,
+  "threshold_sigma": 4.1
+ },
+ "severity": {
+  "estimate": 0.93,
+  "band": "near total",
+  "flow_area_left_pct": 7,
+  "basis": "the response is 1.23 times the size of a simulated 75% blockage in the same pipe",
+  "confidence": "low; severity is the weakest part of this answer"
+ },
+ "candidates": [
+  {
+   "conduit": "G71F265_G71F070_l2",
+   "from_manhole": "G71F265",
+   "to_manhole": "G71F070",
+   "length_m": 8.1,
+   "diameter_mm": 277,
+   "from": {
+    "lat": 55.3328485,
+    "lon": 10.3251615
+   },
+   "to": {
+    "lat": 55.3328991,
+    "lon": 10.3252538
+   },
+   "midpoint": {
+    "lat": 55.3328738,
+    "lon": 10.3252076
+   },
+   "depth_m": 2.98,
+   "probability": 0.533,
+   "similarity": 0.944
+  },
+  {
+   "conduit": "G71F070_G71F06R_l1",
+   "from_manhole": "G71F070",
+   "to_manhole": "G71F06R",
+   "length_m": 42.5,
+   "diameter_mm": 482,
+   "from": {
+    "lat": 55.3328991,
+    "lon": 10.3252538
+   },
+   "to": {
+    "lat": 55.3331397,
+    "lon": 10.325775
+   },
+   "midpoint": {
+    "lat": 55.3330194,
+    "lon": 10.3255144
+   },
+   "depth_m": 2.98,
+   "probability": 0.467,
+   "similarity": 0.933
+  }
+ ],
+ "access": {
+  "open_chamber": "G71F060",
+  "at": {
+   "lat": 55.333243,
+   "lon": 10.3260048
+  },
+  "tool": "jet_truck",
+  "clears_candidates": [
+   "G71F070_G71F06R_l1",
+   "G71F265_G71F070_l2"
+  ],
+  "probability_covered": 1.0,
+  "minutes": {
+   "travel": 2.7,
+   "setup": 25.1,
+   "work": 15.0,
+   "total": 42.8
+  },
+  "hose_run_m": 69.2,
+  "confined_space_entry": false,
+  "difficulties": [
+   "34 m from the nearest carriageway"
+  ],
+  "route": [
+   [
+    10.318328,
+    55.342389
+   ],
+   [
+    10.318507,
+    55.342413
+   ],
+   [
+    10.318713,
+    55.342477
+   ],
+   [
+    10.319016,
+    55.342572
+   ],
+   [
+    10.319326,
+    55.34267
+   ],
+   [
+    10.319563,
+    55.342516
+   ],
+   [
+    10.319939,
+    55.342206
+   ],
+   [
+    10.320489,
+    55.341761
+   ],
+   [
+    10.320628,
+    55.341652
+   ],
+   [
+    10.321009,
+    55.34134
+   ],
+   [
+    10.321261,
+    55.341129
+   ],
+   [
+    10.321428,
+    55.340999
+   ],
+   [
+    10.321482,
+    55.340957
+   ],
+   [
+    10.321535,
+    55.340913
+   ],
+   [
+    10.322394,
+    55.340203
+   ],
+   [
+    10.322832,
+    55.339904
+   ],
+   [
+    10.323264,
+    55.339682
+   ],
+   [
+    10.323628,
+    55.339555
+   ],
+   [
+    10.324951,
+    55.339177
+   ],
+   [
+    10.325253,
+    55.339082
+   ],
+   [
+    10.326683,
+    55.338657
+   ],
+   [
+    10.327275,
+    55.338483
+   ],
+   [
+    10.327317,
+    55.338471
+   ],
+   [
+    10.326746,
+    55.337828
+   ],
+   [
+    10.32667,
+    55.337745
+   ],
+   [
+    10.326248,
+    55.337284
+   ],
+   [
+    10.32557,
+    55.336543
+   ],
+   [
+    10.325207,
+    55.336147
+   ],
+   [
+    10.324836,
+    55.335734
+   ],
+   [
+    10.324902,
+    55.335714
+   ],
+   [
+    10.325474,
+    55.335538
+   ],
+   [
+    10.325537,
+    55.335518
+   ],
+   [
+    10.325119,
+    55.335068
+   ],
+   [
+    10.324258,
+    55.334129
+   ],
+   [
+    10.325516,
+    55.333759
+   ],
+   [
+    10.325571,
+    55.333708
+   ],
+   [
+    10.326134,
+    55.333541
+   ]
+  ]
+ },
+ "caveats": [
+  "These 2 pipes cannot be told apart from the meters this city already has. Adding a meter between them would separate them; no amount of extra computation will."
+ ]
+}
