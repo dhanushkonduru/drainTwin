@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+/* One restrained palette, each colour with one job.
+   water  the healthy twin and anything flowing
+   amber  evidence building up
+   alarm  a blockage the gate is willing to name
+   crew   the visit: route, chamber, reach */
+@theme {
+  --font-sans: "Geist", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-ink-950: #05070a;
+  --color-ink-900: #090c11;
+  --color-ink-850: #0d1117;
+  --color-ink-800: #121821;
+  --color-ink-700: #1a222d;
+  --color-line: rgb(148 163 184 / 0.11);
+  --color-line-strong: rgb(148 163 184 / 0.2);
+
+  --color-fg: #e8eef4;
+  --color-fg-2: #9aa7b5;
+  --color-fg-3: #5f6c7a;
+
+  --color-water: #45d0f0;
+  --color-water-dim: #1b5566;
+  --color-amber: #f5b544;
+  --color-alarm: #ff5a3c;
+  --color-crew: #b4f062;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    height: 100%;
+  }
+  body {
+    margin: 0;
+    background: var(--color-ink-950);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+    font-size: 13px;
+    -webkit-font-smoothing: antialiased;
+    font-feature-settings: "ss01", "cv11";
+  }
+  ::selection {
+    background: rgb(69 208 240 / 0.3);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-water);
+    outline-offset: 2px;
+  }
+}
+
+@utility num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-fg-3);
+}
+
+@utility glass {
+  background: linear-gradient(180deg, rgb(13 17 23 / 0.82), rgb(9 12 17 / 0.88));
+  backdrop-filter: blur(14px) saturate(1.2);
+  -webkit-backdrop-filter: blur(14px) saturate(1.2);
+  border: 1px solid var(--color-line);
+  box-shadow:
+    0 1px 0 0 rgb(255 255 255 / 0.03) inset,
+    0 20px 40px -24px rgb(0 0 0 / 0.8);
+}
+
+@utility scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(148 163 184 / 0.2) transparent;
+}
+
+@keyframes pulse-ring {
+  0% { box-shadow: 0 0 0 0 currentColor; opacity: 1; }
+  100% { box-shadow: 0 0 0 7px transparent; opacity: 0.9; }
+}
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: currentColor;
+  animation: pulse-ring 1.6s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .live-dot { animation: none; }
+}
