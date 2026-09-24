@@ -16,6 +16,7 @@ runs/placement/
 runs/testset/
 runs/alternatives/
 runs/scene.json
+runs/live/
 viewer/draintwin_viewer.html
 
 # imported models, except the ones the demo sites point at
@@ -25,3 +26,6 @@ runs/imported/*
 !runs/imported/newcity2_designstorm.dat
 !runs/imported/from_degrees.inp
 !runs/imported/from_degrees.import.json
+
+# unfiled invention material, never commit
+docs/patent/

@@ -52,6 +52,7 @@ draintwin/          the library
   safety.py         twin-predicted confined-space entry window
   gate.py           the evidence gate and competing hypotheses
   verify.py         counterfactual verification with negative controls
+  live.py           the same detection asked again every five minutes
   config.py         case-study constants, channels, regimes, measured sigma
 
 scripts/
@@ -59,7 +60,8 @@ scripts/
   site_calibrate.py       measure the twin's bias and spread at each instrument
   detect.py               is anything blocked, where, how badly, how to reach it
   export_map.py           the network and an answer on a real basemap
-  serve.py                gather the four screens and serve them on localhost
+  build_live.py           a healthy twin over days, for the live console
+  serve.py                the live console, its data stream and the reports
   import_gis.py           build a model from a utility GIS export
   fetch_roads.py          download the OSM street graph
   extract_observations.py pull date windows from the sensor archive
@@ -74,7 +76,8 @@ scripts/
   export_scene.py         scene payload for the 3D viewer
   build_viewer.py         inject the scene into the viewer page
 
-viewer/             three.js viewer, plus the Leaflet map template
+web/                the live console: React, React Three Fiber, Tailwind
+viewer/             the first three.js viewer, plus the Leaflet map template
 data/sites/         one JSON file per city
 data/roads/         the street graph each site fetched
 runs/               simulation outputs and results
@@ -84,14 +87,55 @@ data/               downloaded case-study data
 ## Looking at it
 
 ```bash
+./.venv/bin/python scripts/build_live.py        # once, about six minutes
+(cd web && npm install && npm run build)        # once
 ./.venv/bin/python scripts/serve.py
 ```
 
-Gathers whatever has been built into `site/`, writes an index page linking the
-map, the coverage report, the results and the speaker guide, serves it on
-<http://127.0.0.1:8000> and opens a browser. `--port` moves it, `--build-only`
-writes `site/` without serving so it can be hosted anywhere, and a page that has
-not been built yet is listed with the command that builds it.
+This opens the live console at <http://127.0.0.1:8000>. Readings arrive one
+five-minute tick at a time over a server-sent event stream, and each tick is
+judged as it arrives: the residual against a healthy twin over the last twelve
+hours, the evidence gate, the shortlist and the crew plan. `web/` holds the
+console's source; `npm run dev` there serves it with hot reload against the
+same Python server.
+
+There are two feeds.
+
+**Real, July 2020.** Eleven days of the city's own instruments around a
+blockage the utility documented on 23 to 28 July, replayed at up to three
+hours a second. The detector is never told about the blockage. The healthy
+storm on 20 July makes the meters disagree with the twin, and the gate dismisses
+it: the residual points away from every blockage signature and disappears when
+one instrument is set aside. The storm on the evening of 23 July opens an
+incident at 19:05, and by 21:05 the gate asserts a blockage in a two-pipe
+shortlist that contains the documented throttle pipe. The upstream meter reads
+7 sigma high and the downstream one 7 sigma low, which is what water held back
+by a restriction looks like. The incident stays open through the dry days that
+follow, because a blockage does not clear when it stops raining, and the alarm
+ends on 28 July, as the city's record does.
+
+**Drill.** The evaluated June 2012 storm with synthetic instruments. Any pipe
+can be blocked from the console, or a random visible one can be hidden and
+revealed afterwards. The blockage comes from the signature library with the
+measured noise added, and the detector sees only the meters. Blocking an
+orange pipe is worth doing once: nothing is reported, which is the right
+answer, since no meter can see it.
+
+The camera is third person by default, and that is a decision rather than a
+default. The job is watching a network: ten meters, a shortlist of pipes a
+few hundred metres apart and a crew route through the streets. A first-person
+view hides all of that. It earns its place for one thing, which is what a
+crew does next, so any shortlisted pipe can be entered with a crawler camera
+at true scale. The pipe shows its real diameter, the twin's water depth and
+velocity at that moment, and the blockage sized to the estimated severity. It
+is drawn part way along the pipe, because the twin names the pipe and not the
+metre, and the view says so.
+
+The earlier pages are still built and served under `/reports/`: the first 3D
+viewer, the street map, the coverage report, the results and the speaker
+guide. `--port` moves the server, `--build-only` gathers the reports into
+`site/` without serving, and anything not yet built is listed with the command
+that builds it.
 
 ## Running it on another city
 
@@ -246,6 +290,7 @@ python3 -m venv .venv && ./.venv/bin/pip install pyswmm numpy pandas scipy netwo
 ./.venv/bin/python tests/test_geo.py
 ./.venv/bin/python tests/test_gis.py
 ./.venv/bin/python tests/test_surface.py
+./.venv/bin/python tests/test_live.py
 node tests/test_map_template.js
 ./.venv/bin/python scripts/fetch_roads.py
 ./.venv/bin/python scripts/build_library.py --workers 8
@@ -256,6 +301,8 @@ node tests/test_map_template.js
 ./.venv/bin/python scripts/episode.py
 ./.venv/bin/python scripts/export_scene.py && ./.venv/bin/python scripts/build_viewer.py
 ./.venv/bin/python scripts/coverage_report.py
+./.venv/bin/python scripts/build_live.py
+(cd web && npm install && npm run build)
 ```
 
 The case-study data is not in this repository. `data/raw` is populated from the
@@ -283,5 +330,17 @@ regime, because a blockage in dry weather is not the same vector as the same
 blockage during a storm.
 
 Model error is treated as white noise at the measured per-channel spread. Real
-twin error is autocorrelated, so this is optimistic in a way the numbers do not
-capture.
+twin error is autocorrelated, so this is optimistic in a way the published
+numbers do not capture.
+
+The live console measured how optimistic. Over the healthy 20 July storm the
+lag-one correlation of the residual at a five-minute step is 0.94 to 0.996 at
+every structure except one pump sump, so the six-sample smoothing removes far
+less of it than the white-noise null assumes. With the published threshold of
+4.1 sigma the replay raises an alarm on that healthy storm and at the start of
+the feed. For recorded data the live engine therefore draws its null from an
+AR(1) process with each channel's own correlation, measured on the same healthy
+storm the spreads came from and nowhere else. The threshold rises to 7.3 sigma,
+the false alarms go, and the documented blockage still clears it by 1.5 to
+2.2 times. The drill keeps the white null, because its noise is white by
+construction, and reproduces the published 4.85 exactly.
