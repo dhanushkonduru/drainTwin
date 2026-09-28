@@ -1,0 +1,11 @@
+[project]
+name = "hydrolocate"
+version = "0.2.0"
+description = "HYDROLOCATE: hydraulic digital twin for urban drainage. Forecast risk, evidence-gated blockage detection and localisation, incident lifecycle, maintenance recommendation, access planning and worker safety verification, built on the DrainTwin engine."
+readme = "README.md"
+requires-python = ">=3.10"
+keywords = ["urban drainage", "sewer", "digital twin", "SWMM", "blockage detection", "flood forecasting"]
+dependencies = ["pyswmm", "numpy", "pandas", "scipy", "networkx", "scikit-learn", "pyproj"]
+
+[tool.setuptools]
+packages = ["draintwin"]
