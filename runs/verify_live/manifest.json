@@ -1,0 +1,20 @@
+[
+ {
+  "tag": "verify_wet__none",
+  "regime": "verify_wet",
+  "kind": "none",
+  "target": "",
+  "severity": 0.0,
+  "ok": true,
+  "cached": true
+ },
+ {
+  "tag": "verify_wet__blockage__G71F265_G71F070_l2__0.75",
+  "regime": "verify_wet",
+  "kind": "blockage",
+  "target": "G71F265_G71F070_l2",
+  "severity": 0.75,
+  "ok": true,
+  "cached": true
+ }
+]

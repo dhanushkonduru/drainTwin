@@ -1,0 +1,36 @@
+{
+ "spec": {
+  "name": "live_replay_1620_dry",
+  "title": "forecast issued 23 Jul 15:00 (dry)",
+  "rain": {
+   "kind": "none",
+   "depth_mm": 0.0,
+   "duration_min": 120,
+   "peak_position": 0.4,
+   "delay_min": 60,
+   "start": "",
+   "scale": 1.0
+  },
+  "disturbances": [],
+  "horizon_h": 12.0,
+  "spin_h": 12.0,
+  "members": 1,
+  "depth_cv": 0.25,
+  "shift_min": 30.0,
+  "seed": 1620,
+  "issued": "2020-07-23T15:00:00",
+  "note": ""
+ },
+ "members": [
+  {
+   "member": 0,
+   "depth_multiplier": 1.0,
+   "shift_min": 0.0,
+   "forecast_rain_mm": 0,
+   "peak_mm_per_h": 0.0,
+   "seconds": 22.0,
+   "ok": true,
+   "tag": "member_0"
+  }
+ ]
+}

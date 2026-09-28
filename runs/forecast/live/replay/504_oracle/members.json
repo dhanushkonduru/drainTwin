@@ -1,0 +1,86 @@
+{
+ "spec": {
+  "name": "live_replay_504_oracle",
+  "title": "forecast issued 19 Jul 18:00 (oracle)",
+  "rain": {
+   "kind": "series",
+   "depth_mm": 0.0,
+   "duration_min": 120,
+   "peak_position": 0.4,
+   "delay_min": 0,
+   "start": "",
+   "scale": 1.0
+  },
+  "disturbances": [],
+  "horizon_h": 12.0,
+  "spin_h": 12.0,
+  "members": 6,
+  "depth_cv": 0.25,
+  "shift_min": 30.0,
+  "seed": 504,
+  "issued": "2020-07-19T18:00:00",
+  "note": ""
+ },
+ "members": [
+  {
+   "member": 0,
+   "depth_multiplier": 1.0,
+   "shift_min": 0.0,
+   "forecast_rain_mm": 3.6,
+   "peak_mm_per_h": 9.0,
+   "seconds": 31.2,
+   "ok": true,
+   "tag": "member_0"
+  },
+  {
+   "member": 1,
+   "depth_multiplier": 1.136,
+   "shift_min": 28,
+   "forecast_rain_mm": 4.09,
+   "peak_mm_per_h": 10.2,
+   "seconds": 32.1,
+   "ok": true,
+   "tag": "member_1"
+  },
+  {
+   "member": 2,
+   "depth_multiplier": 0.819,
+   "shift_min": 20,
+   "forecast_rain_mm": 2.95,
+   "peak_mm_per_h": 7.4,
+   "seconds": 30.7,
+   "ok": true,
+   "tag": "member_2"
+  },
+  {
+   "member": 3,
+   "depth_multiplier": 1.036,
+   "shift_min": -2,
+   "forecast_rain_mm": 3.73,
+   "peak_mm_per_h": 9.3,
+   "seconds": 31.5,
+   "ok": true,
+   "tag": "member_3"
+  },
+  {
+   "member": 4,
+   "depth_multiplier": 0.748,
+   "shift_min": 4,
+   "forecast_rain_mm": 2.69,
+   "peak_mm_per_h": 6.7,
+   "seconds": 30.2,
+   "ok": true,
+   "tag": "member_4"
+  },
+  {
+   "member": 5,
+   "depth_multiplier": 1.539,
+   "shift_min": -20,
+   "forecast_rain_mm": 5.54,
+   "peak_mm_per_h": 13.9,
+   "seconds": 34.5,
+   "ok": true,
+   "tag": "member_5"
+  }
+ ]
+}

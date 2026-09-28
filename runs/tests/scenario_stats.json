@@ -1,0 +1,207 @@
+{
+ "dry": {
+  "members": 1,
+  "rain": [
+   0
+  ],
+  "counts": {
+   "chambers_flood_likely": 0,
+   "chambers_flood_possible": 0,
+   "chambers_surcharge_likely": 0,
+   "chambers_surcharge_possible": 0,
+   "conduits_full": 0
+  },
+  "flood": {
+   "median": 0.0,
+   "min": 0.0,
+   "max": 0.0
+  },
+  "first_crit": null,
+  "median_crit": null,
+  "sec_median": 29.1
+ },
+ "heavy": {
+  "members": 8,
+  "rain": [
+   25.0,
+   26.41,
+   25.41
+  ],
+  "counts": {
+   "chambers_flood_likely": 88,
+   "chambers_flood_possible": 155,
+   "chambers_surcharge_likely": 347,
+   "chambers_surcharge_possible": 200,
+   "conduits_full": 571
+  },
+  "flood": {
+   "median": 2548.2,
+   "min": 710.5,
+   "max": 9776.1
+  },
+  "first_crit": 60.0,
+  "median_crit": 95.0,
+  "sec_median": 72.5
+ },
+ "extreme": {
+  "members": 8,
+  "rain": [
+   50.0,
+   52.82,
+   50.82
+  ],
+  "counts": {
+   "chambers_flood_likely": 386,
+   "chambers_flood_possible": 103,
+   "chambers_surcharge_likely": 368,
+   "chambers_surcharge_possible": 19,
+   "conduits_full": 849
+  },
+  "flood": {
+   "median": 19378.0,
+   "min": 12630.2,
+   "max": 40670.3
+  },
+  "first_crit": 50.0,
+  "median_crit": 65.0,
+  "sec_median": 63.95
+ },
+ "prolonged": {
+  "members": 8,
+  "rain": [
+   60.0,
+   63.38,
+   60.98
+  ],
+  "counts": {
+   "chambers_flood_likely": 237,
+   "chambers_flood_possible": 200,
+   "chambers_surcharge_likely": 365,
+   "chambers_surcharge_possible": 56,
+   "conduits_full": 789
+  },
+  "flood": {
+   "median": 11017.2,
+   "min": 6654.7,
+   "max": 25728.1
+  },
+  "first_crit": 70.0,
+  "median_crit": 405.0,
+  "sec_median": 190.15
+ },
+ "historical": {
+  "members": 8,
+  "rain": [
+   43.5,
+   45.95,
+   44.21
+  ],
+  "counts": {
+   "chambers_flood_likely": 151,
+   "chambers_flood_possible": 192,
+   "chambers_surcharge_likely": 311,
+   "chambers_surcharge_possible": 168,
+   "conduits_full": 616
+  },
+  "flood": {
+   "median": 3104.2,
+   "min": 916.7,
+   "max": 12339.0
+  },
+  "first_crit": 95.0,
+  "median_crit": 190.0,
+  "sec_median": 79.55
+ },
+ "heavy_blockage": {
+  "members": 8,
+  "rain": [
+   25.0,
+   26.41,
+   25.41
+  ],
+  "counts": {
+   "chambers_flood_likely": 88,
+   "chambers_flood_possible": 156,
+   "chambers_surcharge_likely": 304,
+   "chambers_surcharge_possible": 207,
+   "conduits_full": 532
+  },
+  "flood": {
+   "median": 2272.0,
+   "min": 598.0,
+   "max": 9662.5
+  },
+  "first_crit": 60.0,
+  "median_crit": 95.0,
+  "sec_median": 62.5
+ },
+ "heavy_pump_failure": {
+  "members": 8,
+  "rain": [
+   25.0,
+   26.41,
+   25.41
+  ],
+  "counts": {
+   "chambers_flood_likely": 89,
+   "chambers_flood_possible": 151,
+   "chambers_surcharge_likely": 349,
+   "chambers_surcharge_possible": 200,
+   "conduits_full": 571
+  },
+  "flood": {
+   "median": 2572.9,
+   "min": 706.0,
+   "max": 9480.6
+  },
+  "first_crit": 60.0,
+  "median_crit": 95.0,
+  "sec_median": 62.55
+ },
+ "heavy_high_outfall": {
+  "members": 8,
+  "rain": [
+   25.0,
+   26.41,
+   25.41
+  ],
+  "counts": {
+   "chambers_flood_likely": 89,
+   "chambers_flood_possible": 159,
+   "chambers_surcharge_likely": 350,
+   "chambers_surcharge_possible": 199,
+   "conduits_full": 584
+  },
+  "flood": {
+   "median": 7228.2,
+   "min": 4390.3,
+   "max": 16153.8
+  },
+  "first_crit": 0.0,
+  "median_crit": 95.0,
+  "sec_median": 125.75
+ },
+ "compound": {
+  "members": 8,
+  "rain": [
+   50.0,
+   52.82,
+   50.82
+  ],
+  "counts": {
+   "chambers_flood_likely": 387,
+   "chambers_flood_possible": 104,
+   "chambers_surcharge_likely": 374,
+   "chambers_surcharge_possible": 19,
+   "conduits_full": 861
+  },
+  "flood": {
+   "median": 24921.2,
+   "min": 17335.8,
+   "max": 46162.9
+  },
+  "first_crit": 0.0,
+  "median_crit": 65.0,
+  "sec_median": 136.95
+ }
+}

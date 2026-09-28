@@ -1,0 +1,106 @@
+{
+ "spec": {
+  "name": "prolonged",
+  "title": "Prolonged rain, 60 mm over 12 h",
+  "rain": {
+   "kind": "design",
+   "depth_mm": 60.0,
+   "duration_min": 720,
+   "peak_position": 0.5,
+   "delay_min": 60,
+   "start": "",
+   "scale": 1.0
+  },
+  "disturbances": [],
+  "horizon_h": 24.0,
+  "spin_h": 12.0,
+  "members": 8,
+  "depth_cv": 0.25,
+  "shift_min": 30.0,
+  "seed": 0,
+  "issued": "2024-06-01T06:00:00",
+  "note": ""
+ },
+ "members": [
+  {
+   "member": 0,
+   "depth_multiplier": 1.0,
+   "shift_min": 0.0,
+   "forecast_rain_mm": 60.0,
+   "peak_mm_per_h": 140.7,
+   "seconds": 190.8,
+   "ok": true,
+   "tag": "member_0"
+  },
+  {
+   "member": 1,
+   "depth_multiplier": 1.056,
+   "shift_min": 27,
+   "forecast_rain_mm": 63.38,
+   "peak_mm_per_h": 148.7,
+   "seconds": 191.4,
+   "ok": true,
+   "tag": "member_1"
+  },
+  {
+   "member": 2,
+   "depth_multiplier": 1.016,
+   "shift_min": -12,
+   "forecast_rain_mm": 60.98,
+   "peak_mm_per_h": 143.0,
+   "seconds": 181.3,
+   "ok": true,
+   "tag": "member_2"
+  },
+  {
+   "member": 3,
+   "depth_multiplier": 1.604,
+   "shift_min": -16,
+   "forecast_rain_mm": 96.21,
+   "peak_mm_per_h": 225.7,
+   "seconds": 196.9,
+   "ok": true,
+   "tag": "member_3"
+  },
+  {
+   "member": 4,
+   "depth_multiplier": 0.826,
+   "shift_min": 1,
+   "forecast_rain_mm": 49.58,
+   "peak_mm_per_h": 116.3,
+   "seconds": 187.0,
+   "ok": true,
+   "tag": "member_4"
+  },
+  {
+   "member": 5,
+   "depth_multiplier": 0.796,
+   "shift_min": 18,
+   "forecast_rain_mm": 47.78,
+   "peak_mm_per_h": 112.1,
+   "seconds": 186.1,
+   "ok": true,
+   "tag": "member_5"
+  },
+  {
+   "member": 6,
+   "depth_multiplier": 1.257,
+   "shift_min": -9,
+   "forecast_rain_mm": 75.44,
+   "peak_mm_per_h": 176.9,
+   "seconds": 193.7,
+   "ok": true,
+   "tag": "member_6"
+  },
+  {
+   "member": 7,
+   "depth_multiplier": 0.97,
+   "shift_min": 24,
+   "forecast_rain_mm": 58.23,
+   "peak_mm_per_h": 136.6,
+   "seconds": 189.5,
+   "ok": true,
+   "tag": "member_7"
+  }
+ ]
+}

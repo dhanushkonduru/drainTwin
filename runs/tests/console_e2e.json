@@ -1,0 +1,7 @@
+{"run": "2026-09-28, tests/console_e2e.js in the built console at ?debug=1&xr=emulate&room=e2e-check, Chromium browser pane, XR via IWER 2.5.0 emulating a Meta Quest 3 (not a physical headset)",
+ "passed": 22, "of": 22,
+ "checks": ["console loads", "metadata present", "live incident asserted", "lifecycle panel shows the state", "recommendation checked for safety", "provenance chips on the incident", "manhole selectable", "pipe selectable", "forecast scenario loaded", "forecast work list", "incident labels hidden in forecast", "forecast chips shown", "crawler shows forecast water", "back to the network view", "XR session starts (emulated)", "network on a table", "controller ray selects a pipe", "squeeze goes inside the pipe", "squeeze returns to the table", "XR session ends cleanly", "joined the shared room", "no uncaught errors"],
+ "details": {"lifecycle": ["07-20T03:15 anomaly", "07-20T03:25 evaluating", "07-20T14:50 dismissed", "07-23T18:55 anomaly", "07-23T19:05 evaluating", "07-23T21:05 asserted"],
+             "recommendation": "jetting from G71F060, safety basis hindcast", "forecast_counts": {"chambers_flood_likely": 88, "chambers_surcharge_likely": 347, "conduits_full": 571},
+             "work_list": {"instruments": 3, "preventive": 6, "pumps": 0, "readiness": 4}, "xr_table_scale": 0.00035, "xr_pipe_scale": 0.3125},
+ "multi_user": "separate manual check with two tabs in room verify-room: each saw the other's camera and selection, and a note left in one appeared in the other"}

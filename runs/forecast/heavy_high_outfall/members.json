@@ -1,0 +1,113 @@
+{
+ "spec": {
+  "name": "heavy_high_outfall",
+  "title": "Heavy rain into a high receiving water",
+  "rain": {
+   "kind": "design",
+   "depth_mm": 25.0,
+   "duration_min": 120,
+   "peak_position": 0.4,
+   "delay_min": 60,
+   "start": "",
+   "scale": 1.0
+  },
+  "disturbances": [
+   {
+    "kind": "outfall_stage",
+    "target": "all",
+    "value": 1.0,
+    "text": "elevated downstream water level, 1.00 m above invert at every outfall"
+   }
+  ],
+  "horizon_h": 18.0,
+  "spin_h": 12.0,
+  "members": 8,
+  "depth_cv": 0.25,
+  "shift_min": 30.0,
+  "seed": 0,
+  "issued": "2024-06-01T06:00:00",
+  "note": ""
+ },
+ "members": [
+  {
+   "member": 0,
+   "depth_multiplier": 1.0,
+   "shift_min": 0.0,
+   "forecast_rain_mm": 25.0,
+   "peak_mm_per_h": 93.4,
+   "seconds": 126.0,
+   "ok": true,
+   "tag": "member_0"
+  },
+  {
+   "member": 1,
+   "depth_multiplier": 1.056,
+   "shift_min": 27,
+   "forecast_rain_mm": 26.41,
+   "peak_mm_per_h": 98.7,
+   "seconds": 125.8,
+   "ok": true,
+   "tag": "member_1"
+  },
+  {
+   "member": 2,
+   "depth_multiplier": 1.016,
+   "shift_min": -12,
+   "forecast_rain_mm": 25.41,
+   "peak_mm_per_h": 94.9,
+   "seconds": 125.7,
+   "ok": true,
+   "tag": "member_2"
+  },
+  {
+   "member": 3,
+   "depth_multiplier": 1.604,
+   "shift_min": -16,
+   "forecast_rain_mm": 40.09,
+   "peak_mm_per_h": 149.8,
+   "seconds": 126.9,
+   "ok": true,
+   "tag": "member_3"
+  },
+  {
+   "member": 4,
+   "depth_multiplier": 0.826,
+   "shift_min": 1,
+   "forecast_rain_mm": 20.66,
+   "peak_mm_per_h": 77.2,
+   "seconds": 124.9,
+   "ok": true,
+   "tag": "member_4"
+  },
+  {
+   "member": 5,
+   "depth_multiplier": 0.796,
+   "shift_min": 18,
+   "forecast_rain_mm": 19.91,
+   "peak_mm_per_h": 74.4,
+   "seconds": 124.9,
+   "ok": true,
+   "tag": "member_5"
+  },
+  {
+   "member": 6,
+   "depth_multiplier": 1.257,
+   "shift_min": -9,
+   "forecast_rain_mm": 31.43,
+   "peak_mm_per_h": 117.4,
+   "seconds": 126.3,
+   "ok": true,
+   "tag": "member_6"
+  },
+  {
+   "member": 7,
+   "depth_multiplier": 0.97,
+   "shift_min": 24,
+   "forecast_rain_mm": 24.26,
+   "peak_mm_per_h": 90.7,
+   "seconds": 125.5,
+   "ok": true,
+   "tag": "member_7"
+  }
+ ]
+}
