@@ -1,7 +1,12 @@
-# DrainTwin-X
+# HYDROLOCATE
 
-An evidence-gated drainage digital twin, built on the Bellinge open urban
-drainage case study (Odense, Denmark).
+A hydraulic digital twin for urban drainage, built on the DrainTwin engine and
+the Bellinge open urban drainage case study (Odense, Denmark). It forecasts
+where the network will surcharge and flood, ranks where a blockage would do
+the most harm, detects and localises blockages against a healthy twin behind
+an evidence gate, carries each incident through its lifecycle, recommends the
+visit and checks it against the predicted water level before anyone goes down,
+and shows all of it in a shared 3D console with an isolated WebXR adapter.
 
 The system reads a real SWMM network, decides whether the sensors can see a
 blockage at all, localises it to a set of conduits when they can, refuses when
@@ -54,6 +59,13 @@ draintwin/          the library
   verify.py         counterfactual verification with negative controls
   live.py           the same detection asked again every five minutes
   config.py         case-study constants, channels, regimes, measured sigma
+  forecast.py       the forecast twin: scenarios, disturbances, ensembles, surcharge and flood risk
+  vulnerability.py  harm if blocked, deposition indicators, sensor visibility under a storm
+  maintenance.py    recommendations: tool, chamber, route, deadline, safety, refusals
+  planning.py       a forecast scenario turned into a work list before the storm
+  incident.py       the incident lifecycle and its allowed transitions
+  closedloop.py     live forecasts, tracking, recommendations, interventions, verification
+  room.py           the shared room: presence, selections and persistent notes
 
 scripts/
   site_new.py             build a site from GIS layers plus a sensor list
@@ -61,6 +73,7 @@ scripts/
   detect.py               is anything blocked, where, how badly, how to reach it
   export_map.py           the network and an answer on a real basemap
   build_live.py           a healthy twin over days, for the live console
+  build_forecast.py       every forecast scenario, then the blockage consequence sweep
   serve.py                the live console, its data stream and the reports
   import_gis.py           build a model from a utility GIS export
   fetch_roads.py          download the OSM street graph
@@ -136,6 +149,67 @@ viewer, the street map, the coverage report, the results and the speaker
 guide. `--port` moves the server, `--build-only` gathers the reports into
 `site/` without serving, and anything not yet built is listed with the command
 that builds it.
+
+## The forecast twin and the closed loop
+
+```bash
+./.venv/bin/python scripts/build_forecast.py --workers 9     # about 30 minutes, cached
+```
+
+Nine scenarios run as ensembles over the full network: dry weather, a 25 mm
+two-hour storm, a 50 mm one-hour burst, 60 mm over twelve hours, the 29 June
+2012 storm scaled by 1.5, and the heavy storm with the documented throttle pipe
+75% blocked, with pump station G71F12P held off, with every outfall held a
+metre above its invert, and a compound case. Each member perturbs the storm's
+depth and timing. The spread is an assumed perturbation model, not a calibrated
+weather ensemble, and no forecast here has been checked against a flood that was
+later observed. "Flooding" is water leaving the network at a cover in a 1D model
+with no pervious surface, not the extent of water in the street.
+
+The consequence sweep blocks each of the 170 candidate pipes in turn under the
+heavy storm and compares the result with the healthy forecast. That gives harm if
+blocked (extra flood volume, newly surcharged and flooded chambers, how much
+sooner) and whether the existing meters would see it. It is a consequence
+ranking, not a prediction that any pipe will block: the record holds one
+documented blockage, which is nothing to fit a likelihood to. Under the heavy
+storm, 39 of the 40 most harmful blockages would be invisible to the meters the
+city has.
+
+The console's Forecast mode shows the scenario's water in violet, chambers as
+the forecast clock reaches their critical time, the ranked pipes hatched in
+magenta and the work list: preventive visits, readiness at chambers that flood
+with every pipe clear, pump-station visits, and temporary loggers tested against
+the simulated blockage before they are recommended. In Live mode a forecast can
+be issued from any tick, spun up on the rain recorded so far; the instruments
+are then tracked against it and a forecast they have left behind says so.
+Detection always uses the measured-rain twin, never the forecast.
+
+Every recommendation goes through the entry check at the moment work would
+start (after travel and set-up) against the worst forecast member: depth on
+arrival, rate of rise, the safe window less a 15-minute evacuation allowance,
+whether the work fits, whether the prediction reaches the end of the work.
+Refused options are kept with their reasons. It is decision support in front of
+the statutory confined-space procedure, not a substitute for it; gas is not
+modelled.
+
+An incident moves through normal, anomaly, evaluating, asserted, persistent,
+verifying, and resolved or dismissed. A crew report opens verification: in a
+drill the next storm is simulated with the fault cleared and still present, in
+the replay the recorded readings after the report decide, and with no qualifying
+storm the answer is pending.
+
+## Shared room and XR
+
+Everyone who opens the console with the same `?room=` sees the others' cameras
+and selections and the notes left on pipes and chambers, which the server keeps
+on disk. There is no authentication; the server binds to localhost.
+
+`web/src/xr/` holds a WebXR adapter: a tabletop network, controller-ray
+selection of pipes and chambers, squeeze to stand inside the selected pipe, and
+an info panel on the controller. It has been exercised under IWER, Meta's WebXR
+emulator (`?xr=emulate`, emulating a Quest 3). It has not been run on a physical
+headset. OpenXR runtimes reach a browser through WebXR; there is no native
+OpenXR client.
 
 ## Running it on another city
 
@@ -291,6 +365,12 @@ python3 -m venv .venv && ./.venv/bin/pip install pyswmm numpy pandas scipy netwo
 ./.venv/bin/python tests/test_gis.py
 ./.venv/bin/python tests/test_surface.py
 ./.venv/bin/python tests/test_live.py
+./.venv/bin/python tests/test_forecast.py
+./.venv/bin/python tests/test_incident.py
+./.venv/bin/python tests/test_maintenance.py
+./.venv/bin/python tests/test_room.py
+./.venv/bin/python tests/test_serve_api.py
+./.venv/bin/python tests/test_closedloop.py     # slow: runs SWMM
 node tests/test_map_template.js
 ./.venv/bin/python scripts/fetch_roads.py
 ./.venv/bin/python scripts/build_library.py --workers 8
