@@ -46,6 +46,7 @@ from . import localize as L
 from . import report as R
 from . import safety as S
 from .access import AccessPlanner, RoadNetwork, build_chambers
+from .closedloop import ClosedLoop
 from .faults import candidate_conduits
 from .library import Library
 from .network import Twin
@@ -177,6 +178,7 @@ class Engine:
         self._roads: RoadNetwork | None = None
         self._planner_lock = threading.Lock()
         self._match_lock = threading.Lock()
+        self.loop = ClosedLoop(self)
         threading.Thread(target=self._warm, daemon=True).start()
 
     def _warm(self) -> None:
@@ -323,6 +325,22 @@ class Engine:
                 start = None
         return out
 
+    def episode_records(self, run: Run, i: int) -> list[dict]:
+        """Each alarm stretch up to tick i, with the tick the gate first asserted."""
+        out = []
+        for first, last in self.episodes(run):
+            if first > i:
+                break
+            asserted_at, reason = None, ""
+            for k in range(first, min(i, last) + 1, REVISE_EVERY):
+                v = self._revision(run, k, first)
+                if asserted_at is None and v["gate"]["decision"] == G.ASSERT:
+                    asserted_at = k
+                reason = v["gate"]["reason"]
+            out.append({"first": first, "last": last, "asserted_at": asserted_at,
+                        "reason": reason})
+        return out
+
     def incident(self, run: Run, i: int) -> dict | None:
         """What the console should say about the latest incident, as of tick i.
 
@@ -350,7 +368,7 @@ class Engine:
         focus = cur if (cur["live"] or open_ is None) else open_
         status = ("asserted" if focus["asserted"] else
                   "evaluating" if focus["live"] else "dismissed")
-        return {
+        out = {
             "id": focus["first"], "status": status, "live": focus["live"],
             "opened_at": self.feed.stamp(focus["first"]),
             "closed_at": None if focus["live"] else self.feed.stamp(focus["last"]),
@@ -362,6 +380,17 @@ class Engine:
                       "reason": h["latest"]["gate"]["reason"]}
                      for h in history if h is not focus and not h["live"]],
         }
+        return out
+
+    def incident_full(self, run: Run, i: int) -> dict | None:
+        """The incident with its lifecycle and the current recommendation."""
+        inc = self.incident(run, i)
+        if inc is None:
+            return None
+        inc["lifecycle"] = self.loop.lifecycle(run, i)
+        inc["recommendation"] = (self.loop.recommendation(run, i)
+                                 if inc.get("dispatch") else None)
+        return inc
 
     def _revision(self, run: Run, k: int, opened: int) -> dict:
         with run.lock:
@@ -415,7 +444,10 @@ class Engine:
         sw = S.window(plan.chamber, self.feed.depth[k].astype(float), self.feed.times,
                       start_index=i)
         allowed, note = S.gate_plan(plan.confined_space, sw, plan.work_min)
-        return sw.to_dict() | {"plan_allowed": allowed, "gate_note": note}
+        # the twin's depth from here on was run on rain that was recorded later,
+        # so in a replay this look-ahead knows the future; say so
+        return sw.to_dict() | {"plan_allowed": allowed, "gate_note": note,
+                               "basis": "hindcast: healthy twin on the rain later recorded"}
 
     def planner(self) -> AccessPlanner | None:
         with self._planner_lock:
@@ -444,6 +476,7 @@ class Engine:
             "energy": round(float(run.energy[i]), 2),
             "threshold": round(float(self.thresholds[min(i, self.W - 1)]), 2),
             "state": run.state[i],
+            "lifecycle": _brief(self.loop.lifecycle(run, i)),
             "depth": np.round(f.depth[:, i].astype(float), 3).tolist(),
             "flow": np.round(f.flow[:, i].astype(float), 4).tolist(),
         }
@@ -466,6 +499,11 @@ class Engine:
                           for k in range(a, to + 1)],
             "state": run.state[a:to + 1],
         }
+
+
+def _brief(lc: dict) -> dict:
+    return {"state": lc["state"], "since": lc["since"],
+            "verification": (lc.get("verification") or {}).get("result")}
 
 
 def window_thresholds(n_channels: int, W: int, memory: np.ndarray | None = None,
