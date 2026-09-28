@@ -3,7 +3,7 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
 import { mergeVertices } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
-import { useStore } from '../store'
+import { hydroNow, useStore } from '../store'
 import { useCrawlerTarget } from './crawlerTarget'
 import type { Pipe } from './world'
 import { crawlerState } from './shared'
@@ -221,7 +221,9 @@ function PipeInterior({ pipe, blocked, severity }: { pipe: Pipe; blocked: boolea
 
   useFrame(({ clock }, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05)
-    const t = useStore.getState().latest
+    const t = hydroNow()
+    crawlerState.source = t?.kind ?? 'simulated_current'
+    crawlerState.label = t?.label ?? ''
     const d = 2 * R
     let h = 0.012 * d
     let Q = 0

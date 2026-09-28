@@ -8,9 +8,18 @@ import { bindFeed, buildWorld, type World } from './world'
 // rather than beside the components so those files export only components.
 
 // the DOM's way of moving the overview camera
-export const cameraApi: { frame: (name: string) => void; incident: () => void } = {
+export const cameraApi: {
+  frame: (name: string) => void
+  incident: () => void
+  pose: () => [number[], number[]] | null
+  goto: (pos: number[], target: number[]) => void
+  focus: (points: THREE.Vector3[]) => void
+} = {
   frame: () => {},
   incident: () => {},
+  pose: () => null,
+  goto: () => {},
+  focus: () => {},
 }
 
 // what the crawler HUD reads, written by the crawler scene every frame
@@ -22,6 +31,8 @@ export const crawlerState = {
   moving: true,
   yaw: 0,
   pitch: 0,
+  source: 'simulated_current' as 'simulated_current' | 'forecast',
+  label: '',
 }
 
 const C_OK = new THREE.Color('#45d0f0')
@@ -56,4 +67,40 @@ export function useWorld(): World | null {
     if (meta) bindFeed(w, meta)
     return w
   }, [scene, meta])
+}
+
+// Meshes a controller ray or a pointer can pick, registered by the layers
+// that draw them. The XR adapter raycasts against these.
+export const pickables: {
+  pipes: THREE.InstancedMesh | null
+  pipeIds: string[]
+  chambers: THREE.InstancedMesh | null
+  chamberIds: string[]
+} = { pipes: null, pipeIds: [], chambers: null, chamberIds: [] }
+
+// the group everything in the overview hangs from, so the XR adapter can
+// shrink the city onto a table or blow one pipe up around the viewer
+export const xrRoot: { current: THREE.Group | null } = { current: null }
+
+// A diagonal stripe texture, the one visual device reserved for predicted
+// risk so it never reads as a measured or confirmed state.
+let hatch: THREE.CanvasTexture | null = null
+export function hatchTexture() {
+  if (hatch) return hatch
+  const c = document.createElement('canvas')
+  c.width = c.height = 64
+  const g = c.getContext('2d')!
+  g.clearRect(0, 0, 64, 64)
+  g.strokeStyle = '#ffffff'
+  g.lineWidth = 9
+  for (let k = -64; k < 128; k += 22) {
+    g.beginPath()
+    g.moveTo(k, 0)
+    g.lineTo(k + 64, 64)
+    g.stroke()
+  }
+  hatch = new THREE.CanvasTexture(c)
+  hatch.wrapS = hatch.wrapT = THREE.RepeatWrapping
+  hatch.repeat.set(1, 6)
+  return hatch
 }

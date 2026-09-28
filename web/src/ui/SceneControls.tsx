@@ -63,11 +63,16 @@ export function Legend() {
   const lens = useStore((s) => s.lens)
   const feed = useStore((s) => s.feed)
   const fault = useStore((s) => s.fault)
+  const mode = useStore((s) => s.mode)
   const coverage = lens === 'coverage' || (feed === 'drill' && !fault)
   const item = 'flex items-center gap-1.5'
   return (
     <div className="glass pointer-events-auto flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg px-3 py-2 text-[11px] text-fg-2">
-      {coverage ? (
+      {mode === 'forecast' ? (
+        // the provenance legend above says what the forecast colours mean;
+        // the live legend's cyan water would contradict it here
+        <span className={item}><i className="h-1.5 w-4 rounded-full bg-[#a78bfa]" /> water, forecast median</span>
+      ) : coverage ? (
         <>
           <span className={item}><i className="h-1.5 w-4 rounded-full bg-water" /> a meter would see a blockage</span>
           <span className={item}><i className="h-1.5 w-4 rounded-full bg-[#e0925c]" /> blind spot</span>

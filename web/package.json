@@ -1,7 +1,16 @@
 {
-  "name": "web",
+  "name": "hydrolocate-console",
   "private": true,
-  "version": "0.0.0",
+  "version": "0.2.0",
+  "description": "HYDROLOCATE console: the 3D, forecast, incident and shared-room front end of the drainage digital twin",
+  "license": "UNLICENSED",
+  "keywords": [
+    "sewer",
+    "digital-twin",
+    "swmm",
+    "webxr",
+    "react-three-fiber"
+  ],
   "type": "module",
   "scripts": {
     "dev": "vite",
@@ -27,6 +36,7 @@
     "@types/react-dom": "^19.2.7",
     "@types/three": "^0.186.0",
     "@vitejs/plugin-react": "^6.1.1",
+    "iwer": "^2.5.0",
     "oxlint": "^1.81.0",
     "tailwindcss": "^4.3.3",
     "typescript": "~6.0.2",

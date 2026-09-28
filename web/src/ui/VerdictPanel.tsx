@@ -3,6 +3,11 @@ import type { Incident, State, Verdict } from '../lib/types'
 import { fixed, HYPOTHESIS, pct, pipeName, sentence, short, TOOL } from '../lib/format'
 import { useStore } from '../store'
 import { cameraApi } from '../three/shared'
+import { LifecyclePanel } from './LifecyclePanel'
+import { LiveForecastCard } from './LiveForecastCard'
+import { Chip } from './Provenance'
+import { RecommendationCard } from './RecommendationCard'
+import { WorkList } from './WorkList'
 
 type Tone = 'quiet' | 'water' | 'amber' | 'alarm' | 'crew'
 
@@ -288,7 +293,17 @@ function IncidentCard({ inc }: { inc: Incident }) {
       <Signature v={v} />
       {v.candidates.length > 0 && <Shortlist v={v} asserted={asserted} />}
       <Gate v={v} />
-      {asserted && d && <Crew v={d} />}
+      {asserted && inc.recommendation ? (
+        <div className="space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <Chip p="confirmed_incident" />
+            <span className="text-[11px] text-fg-3">asserted from measured readings</span>
+          </div>
+          <RecommendationCard rec={inc.recommendation} />
+        </div>
+      ) : (
+        asserted && d && <Crew v={d} />
+      )}
       {asserted && d && d.tick !== v.tick && (
         <p className="text-[11px] text-fg-3">Crew plan from {short(d.at)}, when the gate first asserted.</p>
       )}
@@ -325,6 +340,8 @@ export function VerdictPanel() {
 
       {latest && meta && <EvidenceMeter energy={latest.energy} threshold={latest.threshold} />}
 
+      <LifecyclePanel inc={incident && incident.status !== 'dismissed' ? incident : incident?.lifecycle?.state === 'dismissed' ? incident : null} />
+
       {/* keyed by incident, so a new incident replaces the card rather than
           animating out an old one that a seek has already discarded */}
       {incident && incident.status !== 'dismissed' && <IncidentCard key={incident.id} inc={incident} />}
@@ -336,6 +353,8 @@ export function VerdictPanel() {
           {sentence(incident.latest.gate.reason)} Nobody was sent.
         </div>
       )}
+      {latest && <WorkList />}
+      {latest && <LiveForecastCard />}
       {past.length > 0 && (
         <div>
           <div className="eyebrow mb-1.5">Earlier</div>

@@ -12,7 +12,7 @@ function orient(p: Pipe) {
   return new THREE.Quaternion().setFromUnitVectors(UP, dir)
 }
 
-function Glow({ pipe, color, strength, pulse }: {
+export function Glow({ pipe, color, strength, pulse }: {
   pipe: Pipe
   color: string
   strength: number
@@ -40,7 +40,7 @@ function Glow({ pipe, color, strength, pulse }: {
   )
 }
 
-function Beam({ at, color, height = 60 }: { at: THREE.Vector3; color: string; height?: number }) {
+export function Beam({ at, color, height = 60 }: { at: THREE.Vector3; color: string; height?: number }) {
   const mat = useRef<THREE.MeshBasicMaterial>(null!)
   useFrame(({ clock }) => {
     mat.current.opacity = 0.35 + 0.2 * Math.sin(clock.elapsedTime * 2)
@@ -66,7 +66,7 @@ function Beam({ at, color, height = 60 }: { at: THREE.Vector3; color: string; he
   )
 }
 
-function Route({ points }: { points: THREE.Vector3[] }) {
+export function Route({ points, color = '#b4f062' }: { points: THREE.Vector3[]; color?: string }) {
   const ref = useRef<{ material: { dashOffset: number } } | null>(null)
   useFrame((_, dt) => {
     if (ref.current) ref.current.material.dashOffset -= dt * 18
@@ -74,11 +74,11 @@ function Route({ points }: { points: THREE.Vector3[] }) {
   if (points.length < 2) return null
   return (
     <group>
-      <Line points={points} color="#b4f062" lineWidth={1.2} transparent opacity={0.35} />
+      <Line points={points} color={color} lineWidth={1.2} transparent opacity={0.35} />
       <Line
         ref={ref as never}
         points={points}
-        color={new THREE.Color('#b4f062').multiplyScalar(1.8)}
+        color={new THREE.Color(color).multiplyScalar(1.8)}
         lineWidth={3}
         dashed
         dashSize={10}
@@ -110,17 +110,18 @@ export function IncidentLayer({ world }: { world: World }) {
       .filter((x): x is { c: typeof x.c; p: Pipe } => !!x.p)
   }, [live, world])
 
+  const rec = incident?.recommendation
   const route = useMemo(() => {
-    const xy = dispatch?.access?.route_xy
+    const xy = rec?.route_xy?.length ? rec.route_xy : dispatch?.access?.route_xy
     if (!xy?.length) return []
     return xy.map(([x, y]) => fromGrid(world, x, y))
-  }, [dispatch, world])
+  }, [dispatch, rec, world])
 
   const chamber = useMemo(() => {
-    const id = dispatch?.access?.open_chamber
+    const id = rec?.chamber ?? dispatch?.access?.open_chamber
     const n = id ? world.nodes.get(id) : null
     return n ? new THREE.Vector3(n.x, world.Y(n.ground) + 1, -n.y) : null
-  }, [dispatch, world])
+  }, [dispatch, rec, world])
 
   const doc = meta?.documented
   const docPipe = doc ? world.pipeById.get(doc.conduit) : undefined

@@ -53,8 +53,11 @@ export function CrawlerHud() {
         <div>DN {d} · {l.len.toFixed(1)} m · FALL {(l.slope * 1000).toFixed(1)}‰</div>
       </div>
       <div className="absolute right-5 top-4 text-right [text-shadow:0_1px_2px_#000]">
-        <div>{latest ? stamp(latest.t) : ''}</div>
-        <div className="text-[#cfd6c4]">twin water {(c.water * 100).toFixed(0)} cm · {Math.abs(c.velocity).toFixed(2)} m/s</div>
+        <div>{c.source === 'forecast' ? c.label.toUpperCase() : latest ? stamp(latest.t) : ''}</div>
+        <div className={c.source === 'forecast' ? 'text-[#c4b5fd]' : 'text-[#cfd6c4]'}>
+          {c.source === 'forecast' ? 'FORECAST' : 'TWIN NOW (SIMULATED)'} water {(c.water * 100).toFixed(0)} cm · {Math.abs(c.velocity).toFixed(2)} m/s
+        </div>
+        <div className="text-[10.5px] text-[#9aa39a]">not a camera: drawn from the {c.source === 'forecast' ? 'forecast' : 'healthy'} twin</div>
       </div>
       <div className="absolute bottom-16 left-5 [text-shadow:0_1px_2px_#000]">
         <div className="text-[28px] leading-none tracking-tight">{c.distance.toFixed(2)} m</div>

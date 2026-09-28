@@ -4,9 +4,15 @@ import type {
   FeedMeta,
   FeedName,
   FeedStatus,
+  ForecastSeries,
   History,
   Incident,
+  LiveForecast,
+  Note,
+  Presence,
   Report,
+  ScenarioData,
+  ScenarioInfo,
   SceneData,
   State,
   Tick,
@@ -45,6 +51,92 @@ function buffers(meta: FeedMeta): Buffers {
 
 export type View = 'overview' | 'crawler'
 export type Lens = 'live' | 'coverage'
+export type Mode = 'live' | 'forecast'
+
+// Forecast water, re-indexed into the feed's chamber and pipe order so the
+// scene draws it exactly as it draws the twin's current state.
+export interface Frames {
+  source: 'scenario' | 'live'
+  label: string
+  times: number[] // minutes from issue
+  depth: Float32Array[]
+  flow: Float32Array[]
+}
+
+export function framesFrom(series: ForecastSeries, meta: FeedMeta, source: Frames['source'], label: string): Frames {
+  const ni = new Map(series.nodes.map((n, k) => [n, k]))
+  const ci = new Map(series.conduits.map((c, k) => [c, k]))
+  const nodeMap = meta.nodes.map((n) => ni.get(n) ?? -1)
+  const flowMap = meta.conduits.map((c) => ci.get(c) ?? -1)
+  const depth = series.depth.map((row) => Float32Array.from(nodeMap, (k) => (k >= 0 ? row[k] : 0)))
+  const flow = series.flow.map((row) => Float32Array.from(flowMap, (k) => (k >= 0 ? row[k] : 0)))
+  return { source, label, times: series.times, depth, flow }
+}
+
+export interface Hydro {
+  key: string
+  kind: 'simulated_current' | 'forecast'
+  depth: ArrayLike<number>
+  flow: ArrayLike<number>
+  label: string
+}
+
+// What the water in the scene shows right now: the twin at the current tick,
+// or a forecast frame. Read every frame by the pipes and the crawler.
+export function hydroNow(): Hydro | null {
+  const s = useStore.getState()
+  if (s.mode === 'forecast' && s.frames) {
+    const k = Math.max(0, Math.min(s.fstep, s.frames.depth.length - 1))
+    const m = s.frames.times[k] ?? 0
+    return {
+      key: `f-${s.frames.source}-${k}`,
+      kind: 'forecast',
+      depth: s.frames.depth[k],
+      flow: s.frames.flow[k],
+      label: `${s.frames.label} · +${Math.floor(m / 60)}h${String(Math.round(m % 60)).padStart(2, '0')}`,
+    }
+  }
+  if (s.latest) {
+    return { key: `t-${s.latest.i}`, kind: 'simulated_current', depth: s.latest.depth, flow: s.latest.flow, label: 'twin now' }
+  }
+  return null
+}
+
+function roomName() {
+  try {
+    const r = new URLSearchParams(window.location.search).get('room')
+    if (r && /^[a-z0-9][a-z0-9-]{0,31}$/.test(r)) return r
+  } catch {
+    /* no window */
+  }
+  return 'bellinge-ops'
+}
+
+const PALETTE = ['#f59e0b', '#22d3ee', '#a3e635', '#f472b6', '#818cf8', '#fb7185', '#2dd4bf']
+function me() {
+  let id = ''
+  let name = ''
+  try {
+    id = sessionStorage.getItem('hl-user') ?? ''
+    name = localStorage.getItem('hl-name') ?? ''
+  } catch {
+    /* private mode */
+  }
+  if (!id) {
+    id = Math.random().toString(36).slice(2, 10)
+    try {
+      sessionStorage.setItem('hl-user', id)
+    } catch {
+      /* private mode */
+    }
+  }
+  const n = parseInt(id.slice(0, 4), 36)
+  return {
+    user: id,
+    name: name || `Operator ${id.slice(0, 3).toUpperCase()}`,
+    color: PALETTE[(Number.isFinite(n) ? n : 0) % PALETTE.length],
+  }
+}
 
 export const SPEEDS = [
   { tps: 2, label: '10 min/s' },
@@ -87,7 +179,36 @@ interface Store {
   selectedPipe: string | null
   crawlerPipe: string | null
 
+  mode: Mode
+  scenarios: ScenarioInfo[]
+  scenarioName: string
+  scenario: ScenarioData | null
+  scenarioLoading: boolean
+  scenarioError: string | null
+  frames: Frames | null
+  fstep: number
+  selectedRec: string | null
+  selectedNode: string | null
+  liveForecast: LiveForecast | null
+  busy: string | null
+
+  xrPresenting: boolean
+  xrMode: 'table' | 'pipe'
+
+  room: string
+  me: { user: string; name: string; color: string }
+  peers: Presence[]
+  notes: Note[]
+  roomOnline: boolean
+
   init: () => Promise<void>
+  setMode: (m: Mode) => void
+  loadScenario: (name: string) => Promise<void>
+  issueForecast: (source: string) => Promise<void>
+  pollForecast: () => Promise<void>
+  showLiveForecast: () => void
+  intervene: () => Promise<void>
+  refreshIncident: () => Promise<void>
   setFeed: (name: FeedName) => Promise<void>
   play: () => void
   pause: () => void
@@ -201,7 +322,7 @@ export const useStore = create<Store>((set, get) => {
     const mine = epoch
     set({ feed: name, fault, seed, playing: false, ended: false, cursor: -1, latest: null,
       incident: null, truth: null, revealed: false, selectedPipe: null, crawlerPipe: null,
-      view: 'overview' })
+      view: 'overview', liveForecast: null, mode: 'live', frames: null })
     const meta = get().meta?.name === name ? get().meta! : await api.feed(name)
     if (mine !== epoch) return
     set({ meta, buf: buffers(meta), version: get().version + 1,
@@ -239,12 +360,124 @@ export const useStore = create<Store>((set, get) => {
     selectedPipe: null,
     crawlerPipe: null,
 
+    mode: 'live',
+    scenarios: [],
+    scenarioName: 'heavy',
+    scenario: null,
+    scenarioLoading: false,
+    scenarioError: null,
+    frames: null,
+    fstep: 0,
+    selectedRec: null,
+    selectedNode: null,
+    liveForecast: null,
+    busy: null,
+
+    xrPresenting: false,
+    xrMode: 'table',
+
+    room: roomName(),
+    me: me(),
+    peers: [],
+    notes: [],
+    roomOnline: false,
+
+    setMode(m) {
+      if (m === get().mode) return
+      if (m === 'forecast') {
+        get().pause()
+        set({ mode: 'forecast', view: 'overview' })
+        if (!get().scenario && !get().scenarioLoading) void get().loadScenario(get().scenarioName)
+        else if (get().scenario && get().meta) {
+          const sc = get().scenario!
+          set({ frames: framesFrom(sc.series, get().meta!, 'scenario', sc.summary.scenario.title) })
+        }
+      } else {
+        set({ mode: 'live', frames: null, selectedRec: null, selectedNode: null })
+      }
+    },
+
+    async loadScenario(name) {
+      set({ scenarioName: name, scenarioLoading: true, scenarioError: null, selectedRec: null })
+      try {
+        const sc = await api.scenario(name)
+        if (get().scenarioName !== name) return
+        const meta = get().meta
+        set({
+          scenario: sc,
+          scenarioLoading: false,
+          fstep: Math.min(12, sc.series.times.length - 1),
+          frames: meta && get().mode === 'forecast' ? framesFrom(sc.series, meta, 'scenario', sc.summary.scenario.title) : get().frames,
+        })
+      } catch (e) {
+        set({ scenarioLoading: false, scenarioError: (e as Error).message })
+      }
+    },
+
+    async issueForecast(source) {
+      const s = get()
+      if (s.cursor < 0) return
+      set({ busy: 'forecast' })
+      try {
+        const lf = await api.issueForecast(key(s), s.cursor, source)
+        set({ liveForecast: lf })
+        void get().pollForecast()
+      } finally {
+        set({ busy: null })
+      }
+    },
+
+    async pollForecast() {
+      const s = get()
+      if (s.cursor < 0) return
+      const lf = await api.liveForecast(key(s), s.cursor)
+      set({ liveForecast: lf })
+      if ((lf.running?.length ?? 0) > 0) setTimeout(() => void get().pollForecast(), 4000)
+    },
+
+    showLiveForecast() {
+      const s = get()
+      if (!s.liveForecast?.series || !s.meta) return
+      s.pause()
+      set({
+        mode: 'forecast',
+        frames: framesFrom(s.liveForecast.series, s.meta, 'live', `forecast from ${s.liveForecast.issued_at?.slice(5, 16).replace('T', ' ')}`),
+        fstep: 0,
+      })
+    },
+
+    async intervene() {
+      const s = get()
+      if (s.cursor < 0) return
+      set({ busy: 'intervene' })
+      try {
+        const r = await api.intervene(key(s), s.cursor)
+        set({ incident: r.incident })
+        setTimeout(() => void get().refreshIncident(), 3000)
+      } finally {
+        set({ busy: null })
+      }
+    },
+
+    async refreshIncident() {
+      const s = get()
+      if (s.cursor < 0) return
+      const r = await api.incident(key(s), s.cursor)
+      set({ incident: r.incident })
+      const v = r.incident?.lifecycle?.verification?.result
+      if (v === 'running') setTimeout(() => void get().refreshIncident(), 4000)
+    },
+
     async init() {
       if (started) return
       started = true
       try {
-        const [{ feeds, reports }, scene] = await Promise.all([api.feeds(), api.scene()])
-        set({ feeds, reports, scene })
+        const [{ feeds, reports }, scene, sc] = await Promise.all([
+          api.feeds(),
+          api.scene(),
+          api.scenarios().catch(() => ({ scenarios: [] })),
+        ])
+        set({ feeds, reports, scene, scenarios: sc.scenarios })
         // a feed still loading on the server is fine: asking for it waits
         const usable = feeds.filter((f) => !f.error)
         const first = usable.find((f) => f.name === 'replay') ?? usable[0]

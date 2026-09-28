@@ -2,6 +2,8 @@ import { useState } from 'react'
 import { stamp } from '../lib/format'
 import type { FeedName } from '../lib/types'
 import { SPEEDS, useStore } from '../store'
+import { XRButton } from '../xr/XRButton'
+import { RoomBar } from './RoomBar'
 
 function Segmented<T extends string | number>({
   value,
@@ -25,7 +27,7 @@ function Segmented<T extends string | number>({
           disabled={o.disabled}
           title={o.title}
           onClick={() => onChange(o.value)}
-          className={`rounded-md px-2.5 py-1 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+          className={`whitespace-nowrap rounded-md px-2.5 py-1 text-[12px] transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
             value === o.value ? 'bg-white/[0.09] text-fg' : 'text-fg-2 hover:text-fg'
           }`}
         >
@@ -58,21 +60,32 @@ export function TopBar() {
   const view = useStore((s) => s.view)
   const selectedPipe = useStore((s) => s.selectedPipe)
   const reports = useStore((s) => s.reports)
-  const { setFeed, toggle, setSpeed, seek, openCrawler, closeCrawler } = useStore.getState()
+  const mode = useStore((s) => s.mode)
+  const { setFeed, toggle, setSpeed, seek, openCrawler, closeCrawler, setMode } = useStore.getState()
   const [menu, setMenu] = useState(false)
 
-  const canPlay = !(feed === 'drill' && !fault)
+  const canPlay = !(feed === 'drill' && !fault) && mode === 'live'
   const ready = (n: FeedName) => feeds.find((f) => f.name === n && !f.error)
 
   return (
-    <header className="relative z-20 flex h-14 items-center gap-3 border-b border-line bg-ink-950/80 px-4 backdrop-blur">
-      <div className="flex items-center gap-2.5 pr-2">
+    <header className="relative z-20 flex h-14 shrink-0 items-center gap-3 border-b border-line bg-ink-950/80 px-4 backdrop-blur">
+      <div className="flex shrink-0 items-center gap-2.5 pr-2">
         <Mark />
         <div className="leading-tight">
-          <div className="text-[14px] font-semibold tracking-tight">DrainTwin</div>
-          <div className="font-mono text-[10px] text-fg-3">Bellinge · Odense DK</div>
+          <div className="text-[14px] font-semibold tracking-tight">HYDROLOCATE</div>
+          <div className="hidden whitespace-nowrap font-mono text-[10px] text-fg-3 xl:block">DrainTwin engine · Bellinge DK</div>
         </div>
       </div>
+
+      <Segmented<'live' | 'forecast'>
+        label="Mode"
+        value={mode}
+        onChange={(v) => setMode(v)}
+        options={[
+          { value: 'live', label: 'Live', title: 'Readings judged against the healthy twin as they arrive' },
+          { value: 'forecast', label: 'Forecast', title: 'The forecast twin: scenarios, risk and work before the storm' },
+        ]}
+      />
 
       <Segmented<FeedName>
         label="Feed"
@@ -84,7 +97,7 @@ export function TopBar() {
         ]}
       />
 
-      <div className="mx-auto flex items-center gap-3">
+      <div className="mx-auto flex shrink-0 items-center gap-3">
         <button
           type="button"
           onClick={() => void seek(-1)}
@@ -108,7 +121,7 @@ export function TopBar() {
             <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden><path d="M3 1.2v9.6L10.5 6z" fill="currentColor" /></svg>
           )}
         </button>
-        <div className="min-w-[210px]">
+        <div className="min-w-[170px]">
           <div className="flex items-center gap-2">
             <span className={`live-dot ${playing ? (connecting ? 'text-amber' : 'text-alarm') : 'text-fg-3'}`} />
             <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-fg-3">
@@ -119,12 +132,24 @@ export function TopBar() {
             {latest ? stamp(latest.t) : meta ? stamp(meta.start.replace(' ', 'T')) : '–'}
           </div>
         </div>
+        <div className="hidden 2xl:block">
         <Segmented<number>
           label="Speed"
           value={speed}
           onChange={setSpeed}
           options={SPEEDS.map((s) => ({ value: s.tps, label: s.label }))}
         />
+        </div>
+        <select
+          aria-label="Speed"
+          value={speed}
+          onChange={(e) => setSpeed(Number(e.target.value))}
+          className="rounded-lg border border-line bg-ink-900 px-2 py-1 text-[12px] text-fg-2 2xl:hidden"
+        >
+          {SPEEDS.map((s) => (
+            <option key={s.tps} value={s.tps}>{s.label}</option>
+          ))}
+        </select>
       </div>
 
       <Segmented<'overview' | 'crawler'>
@@ -137,11 +162,13 @@ export function TopBar() {
         ]}
       />
 
+      <XRButton />
+      <RoomBar />
       <div className="relative">
         <button
           type="button"
           onClick={() => setMenu((m) => !m)}
-          className="rounded-lg border border-line px-2.5 py-1.5 text-[12px] text-fg-2 hover:text-fg"
+          className="whitespace-nowrap rounded-lg border border-line px-2.5 py-1.5 text-[12px] text-fg-2 hover:text-fg"
           aria-expanded={menu}
         >
           Reports ▾

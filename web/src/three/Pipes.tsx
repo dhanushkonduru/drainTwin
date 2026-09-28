@@ -1,7 +1,8 @@
 import { useFrame, type ThreeEvent } from '@react-three/fiber'
 import { useEffect, useMemo, useRef } from 'react'
 import * as THREE from 'three'
-import { useStore } from '../store'
+import { hydroNow, useStore } from '../store'
+import { pickables } from './shared'
 import type { Pipe, World } from './world'
 
 const UP = new THREE.Vector3(0, 1, 0)
@@ -10,6 +11,8 @@ const C_SHELL_DIM = new THREE.Color('#2a3a47')
 const C_SEEN = new THREE.Color('#45d0f0')
 const C_BLIND = new THREE.Color('#e0925c')
 const C_WATER = new THREE.Color('#3fc6ea')
+// forecast water is violet, so a prediction never passes for the twin's present
+const C_FORECAST = new THREE.Color('#a78bfa')
 const C_HOVER = new THREE.Color('#ffffff')
 
 // Particles travel at the twin's mean velocity, sped up so a 5 cm/s trickle
@@ -76,6 +79,8 @@ export function Pipes({ world }: { world: World }) {
     })
     shell.current.instanceMatrix.needsUpdate = true
     shell.current.computeBoundingSphere()
+    pickables.pipes = shell.current
+    pickables.pipeIds = pipes.map((p) => p.id)
   }, [pipes])
 
   // shell colour follows the lens, hover and selection
@@ -96,13 +101,15 @@ export function Pipes({ world }: { world: World }) {
   const v = useMemo(() => new THREE.Vector3(), [])
   const s3 = useMemo(() => new THREE.Vector3(), [])
   const q = useMemo(() => new THREE.Quaternion(), [])
-  const lastTick = useRef(-2)
+  const lastTick = useRef('')
+  const tint = useRef(C_WATER)
 
   useFrame((_, dtRaw) => {
     const dt = Math.min(dtRaw, 0.05)
-    const t = useStore.getState().latest
-    if (t && t.i !== lastTick.current) {
-      lastTick.current = t.i
+    const t = hydroNow()
+    tint.current = t?.kind === 'forecast' ? C_FORECAST : C_WATER
+    if (t && t.key !== lastTick.current) {
+      lastTick.current = t.key
       pipes.forEach((p, k) => {
         const d = p.link.d || 0.3
         const du = p.usIndex >= 0 ? t.depth[p.usIndex] : 0
@@ -130,7 +137,7 @@ export function Pipes({ world }: { world: World }) {
       place(m, p, rw, rw, 0.985)
       water.current.setMatrixAt(k, m)
       const glow = 0.28 + 1.5 * Math.sqrt(state.flowN[k])
-      col.copy(C_WATER).multiplyScalar(glow)
+      col.copy(tint.current).multiplyScalar(glow)
       water.current.setColorAt(k, col)
     }
     water.current.instanceMatrix.needsUpdate = true

@@ -25,7 +25,7 @@ function Tag({ tone, title, lines }: { tone: Tone; title: string; lines?: string
   return (
     <div className={`min-w-max rounded-md border bg-ink-900/92 px-2.5 py-1.5 shadow-xl backdrop-blur-sm ${TONE[tone]}`}>
       <div className="font-mono text-[10.5px] font-medium uppercase tracking-[0.12em]">{title}</div>
-      {lines?.map((l) => (
+      {lines?.filter(Boolean).map((l) => (
         <div key={l} className="mt-0.5 font-mono text-[10.5px] text-fg-2">{l}</div>
       ))}
     </div>
@@ -44,11 +44,15 @@ export function Labels() {
   const truth = useStore((s) => s.truth)
   const revealed = useStore((s) => s.revealed)
   const fault = useStore((s) => s.fault)
+  // In forecast mode the scene shows the future; present-tense measurements
+  // and the live incident are left to the panels so they are not read as part
+  // of the forecast picture.
+  const forecast = useStore((s) => s.mode === 'forecast')
 
   const pins = useMemo(() => (world && meta ? sensorPins(world, meta) : []), [world, meta])
 
   const labels: Label[] = []
-  if (world && meta) {
+  if (world && meta && !forecast) {
     for (const pin of pins) {
       const z = latest?.z[pin.index] ?? 0
       const missing = latest ? latest.observed[pin.index] == null && pin.kind === 'level' : false
@@ -85,17 +89,23 @@ export function Labels() {
       })
     }
     const a = inc?.dispatch?.access
-    const ch = a ? world.nodes.get(a.open_chamber) : undefined
-    if (asserted && a && ch) {
+    const rec = inc?.recommendation
+    const chamberId = rec?.chamber ?? a?.open_chamber
+    const ch = chamberId ? world.nodes.get(chamberId) : undefined
+    if (asserted && ch && (rec || a)) {
+      const tool = rec?.tool ?? a!.tool
+      const total = rec?.minutes.total ?? a!.minutes.total
+      const cover = rec?.covered_probability ?? a!.probability_covered
       labels.push({
         id: 'crew',
         at: new THREE.Vector3(ch.x, world.Y(ch.ground) + 64, -ch.y),
         body: (
           <Tag
-            tone="crew"
-            title={`Open ${a.open_chamber}`}
-            lines={[`${TOOL[a.tool] ?? a.tool} · ${Math.round(a.minutes.total)} min`,
-              `covers ${pct(a.probability_covered)} of the shortlist`]}
+            tone={rec?.status === 'refused' ? 'plain' : 'crew'}
+            title={rec?.status === 'refused' ? 'No safe plan' : `Open ${chamberId}`}
+            lines={[`${TOOL[tool ?? ''] ?? tool} · ${Math.round(total ?? 0)} min`,
+              `covers ${pct(cover)} of the shortlist`,
+              rec?.safety ? (rec.safety.allowed ? 'safety check passed' : 'safety check refused') : '']}
           />
         ),
       })

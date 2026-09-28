@@ -1,9 +1,14 @@
 import { AnimatePresence, motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { joinRoom } from './collab/room'
 import { useStore } from './store'
 import { Stage } from './three/Overview'
+import { ChamberCard } from './ui/ChamberCard'
 import { CrawlerHud } from './ui/CrawlerHud'
 import { DrillPanel } from './ui/DrillPanel'
+import { ForecastPanel } from './ui/ForecastPanel'
+import { ForecastTimeline } from './ui/ForecastTimeline'
+import { ProvenanceLegend } from './ui/Provenance'
 import { Labels } from './ui/Labels'
 import { PipeCard } from './ui/PipeCard'
 import { Legend, SceneControls } from './ui/SceneControls'
@@ -88,10 +93,15 @@ function Loading() {
 export default function App() {
   const view = useStore((s) => s.view)
   const feed = useStore((s) => s.feed)
+  const mode = useStore((s) => s.mode)
+  const phase = useStore((s) => s.phase)
   const init = useStore((s) => s.init)
   useEffect(() => {
     void init()
   }, [init])
+  useEffect(() => {
+    if (phase === 'ready') joinRoom()
+  }, [phase])
 
   const overview = view === 'overview'
 
@@ -99,20 +109,24 @@ export default function App() {
     <div className="flex min-h-dvh flex-col lg:h-dvh lg:overflow-hidden">
       <TopBar />
       <main className="relative flex flex-col lg:min-h-0 lg:flex-1">
-        <div className="relative h-[58vh] min-h-[340px] lg:absolute lg:inset-0 lg:h-auto">
+        <div className="relative z-0 h-[58vh] min-h-[340px] lg:absolute lg:inset-0 lg:h-auto">
           <Stage />
           {overview && <Labels />}
           {!overview && <CrawlerHud />}
           {overview && (
             <>
-              <div className="pointer-events-none absolute inset-x-3 top-3 flex flex-col items-center gap-2 lg:left-[324px] lg:right-[404px]">
+              <div className="pointer-events-none absolute inset-x-3 top-3 z-10 flex flex-col items-center gap-2 lg:left-[324px] lg:right-[404px]">
                 <SceneControls />
                 <Intro />
               </div>
-              <div className="pointer-events-none absolute bottom-3 left-3 lg:left-[324px]">
+              <div className="pointer-events-none absolute bottom-3 left-3 z-10 flex flex-col gap-2 lg:left-[324px]">
                 <PipeCard />
+                <ChamberCard />
               </div>
-              <div className="pointer-events-none absolute bottom-3 right-3 hidden justify-end md:flex lg:right-[404px]">
+              <div className="pointer-events-none absolute bottom-3 right-3 z-10 hidden flex-col items-end gap-2 md:flex lg:right-[404px]">
+                <ProvenanceLegend
+                  only={mode === 'forecast' ? ['simulated_current', 'forecast', 'predicted_risk', 'recommended_action'] : ['measured', 'simulated_current', 'confirmed_incident', 'recommended_action']}
+                />
                 <Legend />
               </div>
             </>
@@ -126,14 +140,20 @@ export default function App() {
               <SensorRail />
             </aside>
             <aside className="glass scroll-thin relative m-3 mt-0 overflow-y-auto rounded-2xl lg:absolute lg:bottom-3 lg:right-3 lg:top-3 lg:m-0 lg:w-[380px]">
-              {feed === 'drill' && <DrillPanel />}
-              <VerdictPanel />
+              {mode === 'forecast' ? (
+                <ForecastPanel />
+              ) : (
+                <>
+                  {feed === 'drill' && <DrillPanel />}
+                  <VerdictPanel />
+                </>
+              )}
             </aside>
           </>
         )}
       </main>
       <footer className="h-[132px] shrink-0 border-t border-line bg-ink-950/95">
-        <Timeline />
+        {mode === 'forecast' ? <ForecastTimeline /> : <Timeline />}
       </footer>
     </div>
   )

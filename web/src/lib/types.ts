@@ -66,6 +66,7 @@ export interface Tick {
   energy: number
   threshold: number
   state: State
+  lifecycle?: { state: LifecycleState; since: string | null; verification: string | null }
   depth: number[]
   flow: number[]
   incident?: Incident | null
@@ -132,6 +133,7 @@ export interface Safety {
   note: string
   plan_allowed: boolean
   gate_note: string
+  basis?: string
 }
 
 export interface Verdict {
@@ -176,6 +178,8 @@ export interface Incident {
   latest: Verdict
   dispatch: Verdict | null
   past: { opened_at: string; closed_at: string; status: string; reason: string }[]
+  lifecycle?: Lifecycle
+  recommendation?: Recommendation | null
 }
 
 // scene.json, written by scripts/export_scene.py
@@ -213,4 +217,226 @@ export interface SceneData {
   nodes: SceneNode[]
   links: SceneLink[]
   roads: [number, number, number, number, string][]
+}
+
+// ------------------------------------------------------------------ lifecycle
+
+export type LifecycleState =
+  | 'normal'
+  | 'anomaly'
+  | 'evaluating'
+  | 'asserted'
+  | 'persistent'
+  | 'verifying'
+  | 'resolved'
+  | 'dismissed'
+
+export interface Verification {
+  result: 'pass' | 'fail' | 'pending' | 'invalid' | 'running'
+  reason: string
+  basis?: string
+  decided_at?: string
+  discriminability?: number
+  distance_to_repaired?: number
+  distance_to_still_faulty?: number
+  note?: string
+  rain_after_mm?: number
+}
+
+export interface Lifecycle {
+  state: LifecycleState
+  since_tick: number | null
+  since: string | null
+  events: { tick: number; at: string; to: LifecycleState; reason: string }[]
+  intervention: { tick: number; at: string; chamber: string; tool: string; covers: string[] } | null
+  verification: Verification | null
+}
+
+// -------------------------------------------------------------- safety, work
+
+export interface EntryCheck {
+  chamber: string
+  entry_required: boolean
+  basis: string
+  arrival_min: number
+  work_min: number
+  evacuation_min: number
+  horizon_min: number
+  depth_at_arrival_m: number | null
+  peak_depth_m: number | null
+  max_rate_m_per_min: number | null
+  window_min: number
+  limiting: string
+  allowed: boolean
+  reasons: string[]
+  checks: { check: string; ok: boolean; detail: string }[]
+  disclaimer: string
+}
+
+export interface Recommendation {
+  id: string
+  trigger: 'confirmed' | 'preventive' | 'readiness' | 'instrument'
+  provenance: 'recommended_action'
+  derived_from: 'confirmed_incident' | 'predicted_risk' | 'forecast'
+  action: string
+  does: string
+  targets: string[]
+  chamber: string | null
+  tool: string | null
+  covers: string[]
+  covered_probability: number | null
+  minutes: { travel?: number; setup?: number; work?: number; total?: number }
+  hose_run_m: number | null
+  deadline_min: number | null
+  deadline_basis: string
+  start_by_min: number | null
+  urgency: string
+  safety: EntryCheck | null
+  refused: { action: string; tool: string; chamber: string | null; minutes?: number; reason: string }[]
+  rationale: string[]
+  status: 'recommended' | 'refused' | 'advisory' | 'superseded'
+  route_xy?: number[][]
+}
+
+// ------------------------------------------------------------------ forecast
+
+export interface ScenarioInfo {
+  name: string
+  title: string
+  built: boolean
+  note: string
+  disturbances: string[]
+  build: string
+}
+
+export interface NodeRisk {
+  node: string
+  x: number
+  y: number
+  level: 'flood' | 'flood_possible' | 'surcharge' | 'surcharge_possible'
+  p_surcharge: number
+  p_flood: number
+  minutes_to_surcharge: number | null
+  minutes_to_flood: number | null
+  minutes_to_critical: number | null
+  critical_is: 'flood' | 'surcharge'
+  peak_depth_m: number
+  min_freeboard_m: number
+  flood_m3_median: number
+  flood_m3_max: number
+  chamber_depth_m: number
+}
+
+export interface Priority {
+  conduit: string
+  rank: number
+  severity: number
+  delta_flood_m3: number
+  new_flooding_chambers: string[]
+  new_surcharged_chambers: string[]
+  minutes_to_first_new_critical: number | null
+  max_minutes_sooner: number
+  worst_chambers: { node: string; extra_depth_m: number }[]
+  evidence_sigma: number
+  threshold_sigma: number
+  visible_to_sensors: boolean
+  harm_index: number
+  priority_score: number
+  structural: { flags: string[]; score: number; storm_peak_velocity: number | null } | null
+  basis: string
+}
+
+export interface ForecastSummary {
+  scenario: {
+    name: string
+    title: string
+    horizon_h: number
+    members: number
+    issued: string
+    note: string
+    rain: { kind: string; depth_mm: number; duration_min: number; delay_min: number; scale: number }
+    disturbances: { kind: string; target: string; value: number; text: string }[]
+  }
+  provenance: 'forecast'
+  ensemble_note: string
+  horizon_min: number
+  counts: Record<string, number>
+  flood_volume_m3: { median: number; min: number; max: number }
+  nodes: NodeRisk[]
+  conduits: { conduit: string; p_full: number; minutes_to_full: number | null; peak_capacity: number }[]
+  priorities?: Priority[]
+  priority_weights?: Record<string, number | string>
+  blind_but_harmful?: string[]
+}
+
+export interface ForecastSeries {
+  times: number[]
+  nodes: string[]
+  conduits: string[]
+  depth: number[][] // times x nodes
+  flow: number[][] // times x conduits
+  statistic?: string
+}
+
+export interface ScenarioPlan {
+  scenario: string
+  ranking_from: string
+  preventive: Recommendation[]
+  readiness: Recommendation[]
+  pumps: Recommendation[]
+  instruments: Recommendation[]
+  counts: Record<string, number>
+  refusals: number
+  depth_basis: string
+}
+
+export interface ScenarioData {
+  summary: ForecastSummary
+  members: { member: number; depth_multiplier: number; shift_min: number; forecast_rain_mm: number; peak_mm_per_h: number }[]
+  series: ForecastSeries
+  plan: ScenarioPlan
+}
+
+export interface LiveForecast {
+  status: 'none' | 'running' | 'ready' | 'failed'
+  tick?: number
+  issued_at?: string
+  source?: 'oracle' | 'dry' | 'heavy'
+  error?: string
+  summary?: ForecastSummary
+  series?: ForecastSeries
+  tracking?: {
+    ticks_compared: number
+    worst_sigma_outside_envelope: number[]
+    inside_share: number | null
+    superseded: boolean
+    superseded_at: string | null
+    advice: string
+    note: string
+  }
+  running?: { tick: number; source: string; issued_at: string }[]
+}
+
+// ---------------------------------------------------------------------- room
+
+export interface Presence {
+  user: string
+  name: string
+  color?: string
+  camera?: [number, number, number]
+  target?: [number, number, number]
+  selected?: string | null
+  view?: string
+  mode?: string
+  tick?: number
+  seen: number
+}
+
+export interface Note {
+  id: string
+  asset: string
+  text: string
+  user: string
+  name: string
+  at: number
 }

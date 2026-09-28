@@ -4,14 +4,18 @@ import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { useStore } from '../store'
+import { XRBridge } from '../xr/XRBridge'
+import { Chambers } from './Chambers'
 import { City } from './City'
 import { CrawlerScene } from './Crawler'
+import { ForecastLayer } from './ForecastLayer'
 import { IncidentLayer } from './Incident'
 import { LabelProjector } from './labels'
 import { Pipes } from './Pipes'
+import { PresenceLayer } from './Presence'
 import { Sensors } from './Sensors'
 import { Shafts, Terrain } from './Terrain'
-import { cameraApi, useWorld } from './shared'
+import { cameraApi, useWorld, xrRoot } from './shared'
 import { boxAround, sensorPins, type World } from './world'
 
 const BG = '#05070a'
@@ -82,6 +86,22 @@ function Director({ world }: { world: World }) {
       const box = incidentBox()
       if (box) fitBox(box)
     }
+    cameraApi.pose = () => {
+      const c = controls.current
+      if (!c) return null
+      const p = new THREE.Vector3()
+      const t = new THREE.Vector3()
+      c.getPosition(p)
+      c.getTarget(t)
+      return [p.toArray(), t.toArray()]
+    }
+    cameraApi.goto = (pos, target) => {
+      useStore.getState().set({ follow: false })
+      void controls.current?.setLookAt(pos[0], pos[1], pos[2], target[0], target[1], target[2], true)
+    }
+    cameraApi.focus = (points) => {
+      if (points.length) fitBox(boxAround(points, 90))
+    }
   })
 
   // opening shot: the district with the most instruments, then settle
@@ -145,6 +165,8 @@ function Director({ world }: { world: World }) {
 function OverviewScene() {
   const scene = useStore((s) => s.scene)
   const meta = useStore((s) => s.meta)
+  const mode = useStore((s) => s.mode)
+  const xr = useStore((s) => s.xrPresenting)
   const world = useWorld()
   const pins = useMemo(() => (world && meta ? sensorPins(world, meta) : []), [world, meta])
   if (!scene || !world || !meta) return null
@@ -167,18 +189,27 @@ function OverviewScene() {
         fadeStrength={1.6}
         infiniteGrid
       />
-      <Terrain world={world} />
-      <City world={world} />
-      <Shafts world={world} />
-      <Pipes world={world} />
-      <Sensors pins={pins} />
-      <IncidentLayer world={world} />
-      <Director world={world} />
+      <group ref={(g) => { xrRoot.current = g }}>
+        <Terrain world={world} />
+        <City world={world} />
+        <Shafts world={world} />
+        <Chambers world={world} />
+        <Pipes world={world} />
+        <Sensors pins={pins} />
+        {mode === 'live' && <IncidentLayer world={world} />}
+        {mode === 'forecast' && <ForecastLayer world={world} />}
+        {!xr && <PresenceLayer world={world} />}
+      </group>
+      {!xr && <Director world={world} />}
       <LabelProjector />
-      <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.9} radius={0.7} />
-        <Vignette eskil={false} offset={0.22} darkness={0.72} />
-      </EffectComposer>
+      <XRBridge world={world} />
+      {/* postprocessing does not survive an XR session, so it steps aside */}
+      {!xr && (
+        <EffectComposer multisampling={4}>
+          <Bloom mipmapBlur luminanceThreshold={0.85} luminanceSmoothing={0.2} intensity={0.9} radius={0.7} />
+          <Vignette eskil={false} offset={0.22} darkness={0.72} />
+        </EffectComposer>
+      )}
     </>
   )
 }
@@ -201,7 +232,7 @@ export function Stage() {
           dpr={[1, 2]}
           frameloop={overview ? 'always' : 'never'}
           gl={{ antialias: false, powerPreference: 'high-performance' }}
-          onPointerMissed={() => useStore.getState().set({ selectedPipe: null })}
+          onPointerMissed={() => useStore.getState().set({ selectedPipe: null, selectedNode: null })}
         >
           <OverviewScene />
         </Canvas>
