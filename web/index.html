@@ -2,15 +2,43 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="A live drainage digital twin: real sensor readings judged against a healthy twin, tick by tick, with an evidence gate before any crew is sent." />
-    <title>DrainTwin · live console</title>
+    <title>HYDROLOCATE · drainage digital twin console</title>
+    <meta name="description" content="HYDROLOCATE: a hydraulic digital twin console for urban drainage. Forecast surcharge and flooding risk, evidence-gated blockage detection and localisation, incident lifecycle, maintenance recommendation, crew access planning and worker safety checks, in a shared 3D view." />
+    <meta name="application-name" content="HYDROLOCATE" />
+    <meta name="keywords" content="urban drainage, sewer digital twin, SWMM, blockage detection, blockage localisation, flood forecasting, maintenance planning, confined space safety, WebXR" />
+    <meta name="author" content="HYDROLOCATE project" />
+    <meta name="generator" content="Vite, React, React Three Fiber" />
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#05070a" />
+    <meta name="color-scheme" content="dark" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="HYDROLOCATE" />
+    <meta property="og:title" content="HYDROLOCATE · drainage digital twin console" />
+    <meta property="og:description" content="Forecast, detect, localise, plan and verify sewer blockages against a hydraulic digital twin of the Bellinge network, Odense." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="HYDROLOCATE · drainage digital twin console" />
+    <meta name="twitter:description" content="Hydraulic digital twin console for urban drainage: forecast risk, evidence-gated detection, maintenance and safety." />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "SoftwareApplication",
+        "name": "HYDROLOCATE",
+        "applicationCategory": "EngineeringApplication",
+        "operatingSystem": "Any (web browser); WebXR headset browser for the immersive adapter",
+        "description": "Hydraulic digital twin console for urban drainage: forecast risk, evidence-gated blockage detection and localisation, incident lifecycle, maintenance recommendation, access planning and worker safety verification.",
+        "softwareVersion": "0.2.0",
+        "isAccessibleForFree": true
+      }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
   </head>
   <body>
+    <noscript>HYDROLOCATE needs JavaScript and WebGL to draw the network.</noscript>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

@@ -1,0 +1,10 @@
+{
+  "name": "HYDROLOCATE drainage digital twin console",
+  "short_name": "HYDROLOCATE",
+  "description": "Forecast, detect, localise, plan and verify sewer blockages against a hydraulic digital twin.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#05070a",
+  "theme_color": "#05070a",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
