@@ -21,6 +21,21 @@ API
     GET /api/history?feed=&to=&n=[&fault=&seed=]
     GET /api/incident?feed=&i=[&fault=&seed=]
     GET /api/stream?feed=&from=&speed=[&fault=&seed=]   server-sent events
+    GET /api/lifecycle?feed=&i=[&fault=&seed=]  the incident's state and its history
+
+    GET /api/scenarios                          forecast scenarios and whether each is built
+    GET /api/forecast/scenario?name=            one scenario: risk, series for 3D, work list
+    GET /api/forecast/live?feed=&i=[&fault=&seed=]   latest forecast issued at or before i
+    GET /api/worklist?feed=&i=&scenario=        confirmed clearance plus the forecast's preventive list
+    POST /api/forecast/issue  {feed, i, source[, fault, seed]}   start a forecast from tick i
+    POST /api/intervene       {feed, i[, chamber, tool, fault, seed]}   report crew work
+
+    GET /api/room/state?room=                   who is here and the notes left
+    GET /api/room/stream?room=                  server-sent presence and notes
+    POST /api/room/presence   {room, user, name, color, camera, target, selected, view}
+    POST /api/room/note       {room, user, name, asset, text}
+    POST /api/room/note/delete {room, id}
+    POST /api/room/leave      {room, user}
 """
 
 from __future__ import annotations
@@ -28,6 +43,7 @@ from __future__ import annotations
 import argparse
 import json
 import mimetypes
+import queue
 import shutil
 import sys
 import threading
@@ -177,6 +193,61 @@ class Engines:
 
 ENGINES = Engines()
 
+from draintwin.room import Rooms  # noqa: E402
+
+ROOMS = Rooms()
+
+
+class Scenarios:
+    """Forecast scenarios as the console reads them, built once per process."""
+
+    def __init__(self):
+        self._cache: dict[str, dict] = {}
+        self._lock = threading.Lock()
+
+    def list(self) -> list[dict]:
+        from draintwin import forecast as FC
+        out = []
+        for name, spec in FC.SCENARIOS.items():
+            built = (FC.FORECAST / name / "summary.json").exists()
+            out.append({"name": name, "title": spec.title, "built": built,
+                        "note": spec.note,
+                        "disturbances": [d.describe() for d in spec.disturbances],
+                        "build": "./.venv/bin/python scripts/build_forecast.py"})
+        return out
+
+    def get(self, name: str) -> dict:
+        with self._lock:
+            if name in self._cache:
+                return self._cache[name]
+        from draintwin import forecast as FC
+        from draintwin import planning as P
+        FC.get_scenario(name)
+        engine = ENGINES.get("drill") if "drill" in FEEDS else ENGINES.get("replay")
+        planner = engine.planner()
+        if planner is None:
+            raise RuntimeError("no street network, so no access plans: scripts/fetch_roads.py")
+        summ = json.loads((FC.FORECAST / name / "summary.json").read_text()) \
+            if (FC.FORECAST / name / "summary.json").exists() else None
+        if summ is None:
+            raise FileNotFoundError(f"scenario {name!r} is not built: "
+                                    "./.venv/bin/python scripts/build_forecast.py")
+        ens = FC.Ensemble.load(FC.FORECAST / name)
+        roads = engine._roads
+        route = (lambda nodes: [list(roads.xy[n]) for n in nodes if n in roads.xy]) \
+            if roads is not None else None
+        m = engine.feed.meta
+        out = {"summary": {k: v for k, v in summ.items() if k != "members"},
+               "members": summ.get("members", []),
+               "series": P.display_series(ens, m["nodes"], m["conduits"]),
+               "plan": P.plan(name, planner, engine.twin, route)}
+        with self._lock:
+            self._cache[name] = out
+        return out
+
+
+SCENARIOS = Scenarios()
+
 
 # ------------------------------------------------------------------ handler
 
@@ -218,6 +289,60 @@ class Handler(SimpleHTTPRequestHandler):
         seed = int(q.get("seed", ["0"])[0] or 0)
         return engine.run(fault, seed)
 
+    def _body(self) -> dict:
+        n = int(self.headers.get("Content-Length") or 0)
+        if n > 64_000:
+            raise ValueError("request body too large")
+        raw = self.rfile.read(n) if n else b"{}"
+        data = json.loads(raw or b"{}")
+        if not isinstance(data, dict):
+            raise ValueError("expected a JSON object")
+        return data
+
+    def do_POST(self):
+        url = urlparse(self.path)
+        try:
+            if not url.path.startswith("/api/"):
+                raise KeyError(url.path)
+            return self._post(url.path[5:], self._body())
+        except (BrokenPipeError, ConnectionResetError):
+            return
+        except KeyError as exc:
+            return self._json({"error": str(exc)}, 404)
+        except ValueError as exc:
+            return self._json({"error": str(exc)}, 400)
+        except FileNotFoundError as exc:
+            return self._json({"error": str(exc)}, 404)
+        except Exception as exc:
+            traceback.print_exc()
+            return self._json({"error": str(exc)}, 500)
+
+    def _post(self, route: str, b: dict):
+        if route.startswith("room/"):
+            room = ROOMS.get(str(b.get("room", "")))
+            if route == "room/presence":
+                return self._json(room.update(str(b.get("user", "")), b))
+            if route == "room/note":
+                return self._json(room.annotate(str(b.get("user", "")), str(b.get("name", "")),
+                                                str(b.get("asset", "")), str(b.get("text", ""))))
+            if route == "room/note/delete":
+                return self._json({"removed": room.remove(str(b.get("id", "")))})
+            if route == "room/leave":
+                room.leave(str(b.get("user", "")))
+                return self._json({"ok": True})
+            raise KeyError(f"no route {route!r}")
+        engine = ENGINES.get(str(b.get("feed", "replay")))
+        run = engine.run(str(b.get("fault", "")), int(b.get("seed", 0) or 0))
+        i = min(max(int(b.get("i", 0)), 0), engine.feed.T - 1)
+        if route == "forecast/issue":
+            return self._json(engine.loop.issue_forecast(run, i, str(b.get("source", "oracle"))))
+        if route == "intervene":
+            iv = engine.loop.intervene(run, i, str(b.get("chamber", "")), str(b.get("tool", "")),
+                                       b.get("covers") or None, str(b.get("note", ""))[:200])
+            return self._json({"intervention": iv.to_dict(),
+                               "incident": engine.incident_full(run, i)})
+        raise KeyError(f"no route {route!r}")
+
     # -- routes
 
     def do_GET(self):
@@ -232,6 +357,10 @@ class Handler(SimpleHTTPRequestHandler):
         except (BrokenPipeError, ConnectionResetError):
             return
         except KeyError as exc:
+            return self._json({"error": str(exc)}, 404)
+        except ValueError as exc:
+            return self._json({"error": str(exc)}, 400)
+        except FileNotFoundError as exc:
             return self._json({"error": str(exc)}, 404)
         except Exception as exc:
             traceback.print_exc()
@@ -262,6 +391,14 @@ class Handler(SimpleHTTPRequestHandler):
             return self._file(SCENE)
         if route.startswith("feed/"):
             return self._json(ENGINES.get(route[5:]).describe())
+        if route == "scenarios":
+            return self._json({"scenarios": SCENARIOS.list()})
+        if route == "forecast/scenario":
+            return self._json(SCENARIOS.get(q.get("name", ["heavy"])[0]))
+        if route == "room/state":
+            return self._json(ROOMS.get(q.get("room", [""])[0]).snapshot())
+        if route == "room/stream":
+            return self._room_stream(ROOMS.get(q.get("room", [""])[0]))
 
         engine = ENGINES.get(q.get("feed", ["replay"])[0])
         run = self._run(engine, q)
@@ -272,7 +409,25 @@ class Handler(SimpleHTTPRequestHandler):
             return self._json(engine.history(run, to, n) | {"tick": engine.tick(run, to)})
         if route == "incident":
             i = min(max(int(q.get("i", ["0"])[0]), 0), T - 1)
-            return self._json({"incident": engine.incident(run, i)})
+            return self._json({"incident": engine.incident_full(run, i)})
+        if route == "lifecycle":
+            i = min(max(int(q.get("i", ["0"])[0]), 0), T - 1)
+            return self._json(engine.loop.lifecycle(run, i))
+        if route == "worklist":
+            from draintwin import maintenance as M
+            i = min(max(int(q.get("i", ["0"])[0]), 0), T - 1)
+            name = q.get("scenario", [""])[0]
+            prev = SCENARIOS.get(name)["plan"]["preventive"] if name else []
+            return self._json(M.merge_worklist(engine.loop.recommendation(run, i), prev))
+        if route == "forecast/live":
+            i = min(max(int(q.get("i", ["0"])[0]), 0), T - 1)
+            key = engine.loop.latest_forecast(i)
+            running = [v for k, v in engine.loop._fc.items()
+                       if k[0] == engine.feed.name and k[1] <= i and v["status"] == "running"]
+            view = engine.loop.forecast_view(run, key, i) if key else {"status": "none"}
+            view["running"] = [{"tick": v["tick"], "source": v["source"],
+                                "issued_at": v["issued_at"]} for v in running]
+            return self._json(view)
         if route == "stream":
             return self._stream(engine, run, q)
         raise KeyError(f"no route {route!r}")
@@ -288,9 +443,12 @@ class Handler(SimpleHTTPRequestHandler):
         speed = min(max(float(q.get("speed", ["4"])[0]), 0.25), 60.0)
         random_fault = q.get("fault", [""])[0] == "random"
 
+        # a stream is the last thing on its connection; without this the
+        # handler waits for another request on a socket the viewer has closed
+        self.close_connection = True
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream")
-        self.send_header("Connection", "keep-alive")
+        self.send_header("Connection", "close")
         self.end_headers()
 
         def send(event: str, data) -> None:
@@ -304,9 +462,12 @@ class Handler(SimpleHTTPRequestHandler):
         next_at = time.monotonic()
         while i < T:
             tick = engine.tick(run, i)
-            inc = engine.incident(run, i)
-            key = None if inc is None else (inc["id"], inc["status"], inc["live"],
-                                            inc["latest"]["tick"])
+            inc = engine.incident_full(run, i)
+            key = None if inc is None else (
+                inc["id"], inc["status"], inc["live"], inc["latest"]["tick"],
+                inc["lifecycle"]["state"], (inc["lifecycle"].get("verification") or {}).get("result"),
+                (inc.get("recommendation") or {}).get("chamber"),
+                ((inc.get("recommendation") or {}).get("safety") or {}).get("basis"))
             if key != last_key:
                 tick["incident"] = inc
                 last_key = key
@@ -319,6 +480,40 @@ class Handler(SimpleHTTPRequestHandler):
             else:
                 next_at = time.monotonic()
         send("end", {"truth": run.truth})
+
+
+    def _room_stream(self, room):
+        # a stream is the last thing on its connection; without this the
+        # handler waits for another request on a socket the viewer has closed
+        self.close_connection = True
+        self.send_response(200)
+        self.send_header("Content-Type", "text/event-stream")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        q = room.subscribe()
+
+        def send(event: str, data) -> None:
+            payload = json.dumps(data, separators=(",", ":"))
+            self.wfile.write(f"event: {event}\ndata: {payload}\n\n".encode())
+            self.wfile.flush()
+
+        try:
+            send("snapshot", room.snapshot())
+            last = time.monotonic()
+            while True:
+                try:
+                    event, data = q.get(timeout=5.0)
+                except queue.Empty:
+                    pass
+                else:
+                    send(event, data)
+                if time.monotonic() - last > 5.0:
+                    # a heartbeat, and a chance to drop viewers who went quiet
+                    room._prune()
+                    send("ping", {"t": time.time()})
+                    last = time.monotonic()
+        finally:
+            room.unsubscribe(q)
 
 
 # ------------------------------------------------------------------- main
