@@ -29,3 +29,10 @@ runs/imported/*
 
 # unfiled invention material, never commit
 docs/patent/
+
+# paper drafts and submission files, kept local
+Manuscript/
+docs/
+
+# shared room state from the console
+runs/rooms/
